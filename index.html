@@ -103,15 +103,99 @@
 
   footer{text-align:center;margin-top:64px;font-family:'Caveat',cursive;font-size:1.5rem;color:var(--muted)}
   footer b{color:var(--gold-2);font-weight:600}
+
+  /* ---------- Intro regalo ---------- */
+  body.intro-on{overflow:hidden}
+  #intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:radial-gradient(ellipse at 50% 30%, var(--wine-3) 0%, var(--wine-2) 45%, var(--wine-1) 100%);transition:opacity .9s, visibility .9s}
+  #intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .gift-wrap{position:relative;width:min(62vw,250px);aspect-ratio:1;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:giftbreathe 2.4s ease-in-out infinite}
+  @keyframes giftbreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.03)}}
+  .gift-wrap.shake{animation:shake .6s ease-in-out}
+  @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
+  .gift-wrap.opened{animation:none;transform:translateY(40px) scale(.9);transition:transform 1s .3s}
+  .box{position:absolute;left:8%;right:8%;bottom:0;height:62%;border-radius:10px;
+    background:linear-gradient(160deg,var(--velvet),var(--velvet-2));box-shadow:0 20px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(243,215,154,.3)}
+  .box::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:16%;transform:translateX(-50%);
+    background:linear-gradient(90deg,var(--gold-3),var(--gold-2),var(--gold-3))}
+  .lid{position:absolute;left:0;right:0;top:22%;height:20%;border-radius:8px;transform-origin:left bottom;
+    background:linear-gradient(160deg,#7d2548,var(--velvet-2));box-shadow:0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(243,215,154,.35);transition:transform 1s cubic-bezier(.3,1.4,.4,1)}
+  .lid::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:14%;transform:translateX(-50%);
+    background:linear-gradient(90deg,var(--gold-3),var(--gold-2),var(--gold-3))}
+  .bow{position:absolute;left:50%;top:2%;transform:translateX(-50%);width:46%;height:26%;transition:transform 1s cubic-bezier(.3,1.4,.4,1), opacity .5s}
+  .bow i{position:absolute;top:30%;width:46%;height:52%;border:7px solid var(--gold);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-sizing:border-box}
+  .bow i:first-child{left:0;transform:rotate(-20deg)} .bow i:last-child{right:0;transform:rotate(20deg)}
+  .bow::after{content:"";position:absolute;left:50%;top:48%;width:18%;height:30%;transform:translate(-50%,-50%);background:var(--gold-2);border-radius:30%}
+  .gift-wrap.opened .lid{transform:translate(-30%,-170%) rotate(-38deg)}
+  .gift-wrap.opened .bow{transform:translate(-80%,-210%) rotate(-50deg);opacity:0}
+  .gift-hint{margin-top:34px;font-family:'Caveat',cursive;font-size:1.6rem;color:var(--rose-2);animation:blink 1.8s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.5}50%{opacity:1}}
+  .gift-wrap.opened + .gift-hint{opacity:0;transition:.3s}
+  .card{position:absolute;left:50%;top:50%;width:min(86vw,360px);transform:translate(-50%,-30%) scale(.7);opacity:0;pointer-events:none;
+    background:var(--cream);color:var(--ink);padding:28px 24px 24px;border-radius:6px;text-align:center;
+    box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(227,185,106,.6);transition:transform .9s cubic-bezier(.2,.9,.3,1.1), opacity .6s}
+  .card.show{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+  .card .to{font-family:'Caveat',cursive;font-size:2.1rem;color:#9a4a6a;line-height:1}
+  .card p{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.25rem;line-height:1.35;margin:14px 0 20px;color:var(--ink)}
+  .card button{font-family:'Nunito',sans-serif;font-weight:600;font-size:.95rem;letter-spacing:.06em;color:var(--cream);border:0;cursor:pointer;
+    padding:12px 24px;border-radius:999px;background:linear-gradient(160deg,var(--velvet),var(--velvet-2));box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 1px var(--gold)}
+  .burst{position:absolute;left:50%;top:40%;pointer-events:none;font-size:18px;color:var(--rose);animation:burst 1.6s ease-out forwards;--x:0;--y:0;--r:0deg}
+  @keyframes burst{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.1);opacity:0}}
+  .replay{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.06);border:1px solid rgba(243,215,154,.3);color:var(--gold-2);
+    border-radius:999px;padding:6px 12px;font-size:1rem;cursor:pointer;backdrop-filter:blur(6px);z-index:2}
+
+  /* ---------- Gatos ---------- */
+  .cat{width:72px;height:auto;overflow:visible}
+  .cat .tail{transform-origin:12% 90%;animation:tail 2.6s ease-in-out infinite}
+  @keyframes tail{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
+  .cat .eye{transform-origin:center;animation:blinkeye 5s infinite}
+  @keyframes blinkeye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .cat.b .tail{animation-delay:-1.3s}.cat.b .eye{animation-delay:-2.2s}
+  .cats{display:flex;justify-content:center;align-items:flex-end;gap:38px;margin-top:22px}
+  .cats .cat:last-child{transform:scaleX(-1)}
+  .cat-names{font-family:'Caveat',cursive;font-size:1.15rem;color:var(--muted);margin-top:4px}
+  .peek{position:absolute;right:-22%;bottom:4%;width:64px;transform:translateY(100%);transition:transform 1.2s .5s cubic-bezier(.2,.9,.3,1.2);z-index:-1}
+  .gift-wrap.opened .peek{transform:translateY(0)}
+  @media(min-width:700px){.cat{width:86px}}
+
+  /* puertas esperan a la intro */
+  body.intro-on .door, body.intro-on header > *{animation-play-state:paused}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="intro">
+  <div class="gift-wrap" id="gift">
+    <div class="box"></div>
+    <div class="lid"></div>
+    <div class="bow"><i></i><i></i></div>
+    <div class="peek" style="--c:#2b2233"><svg class="cat a" viewBox="0 0 100 90" aria-hidden="true">
+  <path class="tail" d="M18 80 C -6 78, -2 48, 16 52" fill="none" stroke="var(--c)" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="52" cy="66" rx="30" ry="22" fill="var(--c)"/>
+  <circle cx="52" cy="36" r="22" fill="var(--c)"/>
+  <path d="M33 22 L30 2 L46 16 Z M71 22 L74 2 L58 16 Z" fill="var(--c)"/>
+  <path d="M36 20 L34 8 L43 17 Z M68 20 L70 8 L61 17 Z" fill="var(--rose)" opacity=".8"/>
+  <g class="eye"><ellipse cx="43" cy="36" rx="4.2" ry="5" fill="#f6e7a1"/><ellipse cx="43" cy="36" rx="1.6" ry="4.6" fill="#1a0a12"/></g>
+  <g class="eye"><ellipse cx="61" cy="36" rx="4.2" ry="5" fill="#f6e7a1"/><ellipse cx="61" cy="36" rx="1.6" ry="4.6" fill="#1a0a12"/></g>
+  <path d="M49 44 L55 44 L52 48 Z" fill="var(--rose)"/>
+  <path d="M52 48 Q48 53 44 50 M52 48 Q56 53 60 50" fill="none" stroke="#1a0a12" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+  <path d="M28 42 L14 40 M28 46 L15 49 M76 42 L90 40 M76 46 L89 49" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-linecap="round"/>
+  <ellipse cx="40" cy="84" rx="9" ry="4.5" fill="var(--c)"/><ellipse cx="64" cy="84" rx="9" ry="4.5" fill="var(--c)"/>
+</svg></div>
+  </div>
+  <div class="gift-hint">toca el regalo ♡</div>
+  <div class="card" id="card">
+    <div class="to">Para mi bombón</div>
+    <p id="cardtext"></p>
+    <button id="go">Abrir el calendario</button>
+  </div>
+</div>
 <canvas id="snow"></canvas>
 <div class="bokeh" id="bokeh"></div>
 <div id="hearts"></div>
 
 <main>
+  <button class="replay" id="replay" title="Volver a abrir el regalo">🎁</button>
   <header>
     <div class="eyebrow">Para ti, cada día de diciembre</div>
     <h1>Veinticuatro razones<br>para <em>quererte</em></h1>
@@ -122,7 +206,35 @@
 
   <section class="grid" id="grid"></section>
 
-  <footer>Te quiero, <b id="firma"></b></footer>
+  <footer>
+    <div>Te quiero, <b>mi bombón</b> ♡</div>
+    <div class="cats"><span style="--c:#2b2233"><svg class="cat a" viewBox="0 0 100 90" aria-hidden="true">
+  <path class="tail" d="M18 80 C -6 78, -2 48, 16 52" fill="none" stroke="var(--c)" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="52" cy="66" rx="30" ry="22" fill="var(--c)"/>
+  <circle cx="52" cy="36" r="22" fill="var(--c)"/>
+  <path d="M33 22 L30 2 L46 16 Z M71 22 L74 2 L58 16 Z" fill="var(--c)"/>
+  <path d="M36 20 L34 8 L43 17 Z M68 20 L70 8 L61 17 Z" fill="var(--rose)" opacity=".8"/>
+  <g class="eye"><ellipse cx="43" cy="36" rx="4.2" ry="5" fill="#f6e7a1"/><ellipse cx="43" cy="36" rx="1.6" ry="4.6" fill="#1a0a12"/></g>
+  <g class="eye"><ellipse cx="61" cy="36" rx="4.2" ry="5" fill="#f6e7a1"/><ellipse cx="61" cy="36" rx="1.6" ry="4.6" fill="#1a0a12"/></g>
+  <path d="M49 44 L55 44 L52 48 Z" fill="var(--rose)"/>
+  <path d="M52 48 Q48 53 44 50 M52 48 Q56 53 60 50" fill="none" stroke="#1a0a12" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+  <path d="M28 42 L14 40 M28 46 L15 49 M76 42 L90 40 M76 46 L89 49" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-linecap="round"/>
+  <ellipse cx="40" cy="84" rx="9" ry="4.5" fill="var(--c)"/><ellipse cx="64" cy="84" rx="9" ry="4.5" fill="var(--c)"/>
+</svg></span><span style="--c:#8a7f86"><svg class="cat b" viewBox="0 0 100 90" aria-hidden="true">
+  <path class="tail" d="M18 80 C -6 78, -2 48, 16 52" fill="none" stroke="var(--c)" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="52" cy="66" rx="30" ry="22" fill="var(--c)"/>
+  <circle cx="52" cy="36" r="22" fill="var(--c)"/>
+  <path d="M33 22 L30 2 L46 16 Z M71 22 L74 2 L58 16 Z" fill="var(--c)"/>
+  <path d="M36 20 L34 8 L43 17 Z M68 20 L70 8 L61 17 Z" fill="var(--rose)" opacity=".8"/>
+  <g class="eye"><ellipse cx="43" cy="36" rx="4.2" ry="5" fill="#f6e7a1"/><ellipse cx="43" cy="36" rx="1.6" ry="4.6" fill="#1a0a12"/></g>
+  <g class="eye"><ellipse cx="61" cy="36" rx="4.2" ry="5" fill="#f6e7a1"/><ellipse cx="61" cy="36" rx="1.6" ry="4.6" fill="#1a0a12"/></g>
+  <path d="M49 44 L55 44 L52 48 Z" fill="var(--rose)"/>
+  <path d="M52 48 Q48 53 44 50 M52 48 Q56 53 60 50" fill="none" stroke="#1a0a12" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+  <path d="M28 42 L14 40 M28 46 L15 49 M76 42 L90 40 M76 46 L89 49" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-linecap="round"/>
+  <ellipse cx="40" cy="84" rx="9" ry="4.5" fill="var(--c)"/><ellipse cx="64" cy="84" rx="9" ry="4.5" fill="var(--c)"/>
+</svg></span></div>
+    <div class="cat-names" id="catnames"></div>
+  </footer>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -144,7 +256,8 @@
    CONFIGURACIÓN — edita solo esto
    ========================================================= */
 const CONFIG = {
-  firma: "Marco",
+  tarjeta: "He guardado veinticuatro recuerdos nuestros, uno para cada día hasta Navidad.\nÁbrelos despacio. Cada uno es una razón más para quererte.",
+  gatos: "Duki y Pixi también te quieren",
   anio: 2026,
   carpetaFotos: "fotos/",          // fotos/01.jpg … fotos/24.jpg
   destacados: [1, 12, 24],         // puertas grandes
@@ -180,7 +293,8 @@ const CONFIG = {
 const PREVIEW = location.hash === "#preview";   // añade #preview a la URL para desbloquear todo
 const ORN = ["♡","✦","❄","♡","✧","❅","♡","✦","❄","♡","✧","❅","♡","✦","❄","♡","✧","❅","♡","✦","❄","♡","✧","✦"];
 
-document.getElementById("firma").textContent = CONFIG.firma;
+document.getElementById("catnames").textContent = CONFIG.gatos;
+document.getElementById("cardtext").textContent = CONFIG.tarjeta;
 function store(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
 function read(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
 
@@ -249,6 +363,28 @@ function showModal(d){
 document.getElementById("close").onclick = ()=>modal.classList.remove("show");
 modal.addEventListener("click", e=>{ if(e.target===modal) modal.classList.remove("show") });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") modal.classList.remove("show") });
+
+
+// ---------- Intro regalo ----------
+(function(){
+  const intro=document.getElementById("intro"), gift=document.getElementById("gift"), card=document.getElementById("card");
+  const seen = read("intro-vista");
+  function start(){ document.body.classList.add("intro-on"); intro.classList.remove("hide"); gift.classList.remove("opened","shake"); card.classList.remove("show"); }
+  function finish(){ intro.classList.add("hide"); document.body.classList.remove("intro-on"); store("intro-vista","1"); }
+  function hearts(){ const syms=["♥","♡","✦","❀","♥"]; for(let i=0;i<34;i++){ const s=document.createElement("span"); s.className="burst"; s.textContent=syms[i%syms.length];
+      const a=Math.random()*Math.PI*2, r=90+Math.random()*220; s.style.setProperty("--x",Math.cos(a)*r+"px"); s.style.setProperty("--y",(Math.sin(a)*r-120)+"px");
+      s.style.setProperty("--r",(Math.random()*360-180)+"deg"); s.style.fontSize=(12+Math.random()*18)+"px"; s.style.color=i%3? "var(--rose)":"var(--gold-2)";
+      intro.appendChild(s); setTimeout(()=>s.remove(),1700);} }
+  let opening=false;
+  gift.addEventListener("click", ()=>{
+    if(opening) return; opening=true; gift.classList.add("shake");
+    setTimeout(()=>{ gift.classList.remove("shake"); gift.classList.add("opened"); hearts(); setTimeout(()=>card.classList.add("show"),700); },620);
+    setTimeout(()=>opening=false,2000);
+  });
+  document.getElementById("go").addEventListener("click", finish);
+  document.getElementById("replay").addEventListener("click", ()=>{ opening=false; start(); window.scrollTo({top:0}); });
+  if(seen && !PREVIEW) finish(); else start();
+})();
 
 // Luces bokeh
 const bokeh = document.getElementById("bokeh");

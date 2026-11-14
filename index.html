@@ -235,8 +235,12 @@
   .gift-wrap.opened + .gift-hint{opacity:0;transition:.3s}
   .peek{position:absolute;right:-26%;bottom:4%;width:64px;transform:translateY(100%);transition:transform 1.2s .5s cubic-bezier(.2,.9,.3,1.2);z-index:-1}
   .gift-wrap.opened .peek{transform:translateY(0)}
-  .card{position:absolute;left:50%;top:50%;width:min(86vw,360px);transform:translate(-50%,-30%) scale(.7);opacity:0;pointer-events:none;background:#fff;color:var(--ink);padding:28px 24px 24px;border-radius:14px;text-align:center;box-shadow:0 30px 70px rgba(201,58,88,.35), 0 0 0 2px var(--rose);transition:transform .9s cubic-bezier(.2,.9,.3,1.1), opacity .6s;z-index:3}
+  .card{position:absolute;left:50%;top:50%;width:min(86vw,360px);transform:translate(-50%,-30%) scale(.7);opacity:0;pointer-events:none;background:#fff;color:var(--ink);padding:28px 24px 24px;overflow:visible;border-radius:14px;text-align:center;box-shadow:0 30px 70px rgba(201,58,88,.35), 0 0 0 2px var(--rose);transition:transform .9s cubic-bezier(.2,.9,.3,1.1), opacity .6s;z-index:3}
   .card.show{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+  .card-bear{width:96px;margin:-76px auto 4px}
+  .card-bear .bear{width:100%;margin:0}
+  .fin-bear{width:140px;margin:0 auto 10px}
+  .fin-bear .bear{width:100%;margin:0}
   .card .to{font-family:'Caveat',cursive;font-size:2.1rem;color:var(--red);line-height:1}
   .card p{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.25rem;line-height:1.35;margin:14px 0 20px;color:var(--ink);white-space:pre-line}
   .btn{font-family:'Caveat',cursive;font-weight:600;font-size:1.25rem;color:#fff;border:0;cursor:pointer;padding:10px 26px;border-radius:999px;background:linear-gradient(160deg,var(--rose),var(--red));box-shadow:0 8px 22px rgba(201,58,88,.35)}
@@ -581,7 +585,24 @@ const bearSVG = `<svg class="bear" viewBox="0 0 120 120" aria-hidden="true">
   <path d="M60 104 l-4 11 M60 104 l4 11" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
   <path d="M30 70 q-4 6 -2 14 M90 70 q4 6 2 14" fill="none" stroke="rgba(90,36,54,.25)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3"/>
 </svg>`;
+const bearHugSVG = `<svg class="bear hug" viewBox="0 0 120 130" aria-hidden="true">
+  <circle cx="28" cy="30" r="16" fill="var(--bear)"/><circle cx="92" cy="30" r="16" fill="var(--bear)"/>
+  <circle cx="28" cy="30" r="8" fill="#f6b8c6"/><circle cx="92" cy="30" r="8" fill="#f6b8c6"/>
+  <circle cx="60" cy="56" r="38" fill="var(--bear)"/>
+  <ellipse cx="60" cy="70" rx="17" ry="12" fill="var(--bear-2)"/>
+  <ellipse cx="60" cy="64" rx="6" ry="4.5" fill="#5a2436"/>
+  <path d="M60 68 v6 M54 77 q6 5 12 0" fill="none" stroke="#5a2436" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M41 51 q4 -4 8 0 M71 51 q4 -4 8 0" fill="none" stroke="#5a2436" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="36" cy="62" rx="6" ry="3.5" fill="#f6b8c6" opacity=".8"/><ellipse cx="84" cy="62" rx="6" ry="3.5" fill="#f6b8c6" opacity=".8"/>
+  <ellipse cx="60" cy="108" rx="30" ry="20" fill="var(--bear)"/>
+  <path d="M60 122 C 38 108, 30 96, 40 88 C 47 83, 56 86, 60 94 C 64 86, 73 83, 80 88 C 90 96, 82 108, 60 122Z" fill="var(--red)"/>
+  <path d="M36 92 q-8 10 2 18 q6 4 14 -2" fill="none" stroke="var(--bear)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M84 92 q8 10 -2 18 q-6 4 -14 -2" fill="none" stroke="var(--bear)" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="52" cy="104" r="5" fill="var(--bear-2)"/><circle cx="68" cy="104" r="5" fill="var(--bear-2)"/>
+</svg>`;
 $("bear1").innerHTML = bearSVG; $("hdrbear").innerHTML = bearSVG;
+$("card").insertAdjacentHTML("afterbegin", '<div class="card-bear">'+bearHugSVG+'</div>');
+$("fin").insertAdjacentHTML("afterbegin", '<div class="fin-bear">'+bearHugSVG+'</div>');
 $("cats").innerHTML = `<div class="cw" style="--c:#2b2233"><div class="bubble"></div>${catSVG("a")}</div><div class="cw" style="--c:#8a7f86"><div class="bubble"></div>${catSVG("b")}</div>`;
 document.querySelectorAll("#cats .cw").forEach(cw=>{ const cat=cw.querySelector(".cat"), bub=cw.querySelector(".bubble"); let t;
   cw.addEventListener("click", ()=>{ cat.classList.remove("purr"); void cat.offsetWidth; cat.classList.add("purr"); purrSound();

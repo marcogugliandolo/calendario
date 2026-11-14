@@ -158,6 +158,37 @@
   .gift-wrap.opened .peek{transform:translateY(0)}
   @media(min-width:700px){.cat{width:86px}}
 
+
+  /* ---------- Mejoras ---------- */
+  .pic img{filter:grayscale(1) blur(10px) brightness(1.2);transform:scale(1.06);transition:filter 2.2s ease, transform 2.6s ease}
+  .pic.dev img{filter:none;transform:none}
+  .back .badge{position:absolute;left:8px;top:8px;background:rgba(28,10,20,.75);color:var(--gold-2);font-family:'Cormorant Garamond',serif;font-weight:600;
+    font-size:.95rem;padding:2px 8px;border-radius:999px;border:1px solid rgba(243,215,154,.5);backdrop-filter:blur(4px)}
+  .text .caret{display:inline-block;width:2px;height:1.1em;background:var(--ink);vertical-align:-3px;margin-left:2px;animation:blink 1s step-end infinite}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.08);border:1px solid rgba(243,215,154,.4);color:var(--gold-2);
+    width:40px;height:40px;border-radius:50%;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);transition:opacity .3s}
+  .nav.prev{left:-52px}.nav.next{right:-52px}
+  .nav[disabled]{opacity:.2;cursor:default}
+  @media(max-width:560px){.nav.prev{left:-6px;top:auto;bottom:-54px}.nav.next{right:-6px;top:auto;bottom:-54px}}
+  .next-door{margin-top:14px;font-size:.85rem;color:var(--muted);letter-spacing:.04em;min-height:1.2em;opacity:0;animation:rise 1.2s 1.25s forwards}
+  .next-door b{color:var(--gold-2);font-weight:600}
+
+  /* Final día 24 */
+  #finale{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(ellipse at 50% 40%, #4a1229 0%, var(--wine-2) 40%, var(--wine-1) 100%);
+    opacity:0;visibility:hidden;transition:opacity 1s, visibility 1s;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+  #finale.show{opacity:1;visibility:visible}
+  .rain{position:absolute;top:-30vh;width:min(26vw,150px);aspect-ratio:4/5;object-fit:cover;border:6px solid var(--cream);border-bottom-width:22px;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);animation:fall var(--d) linear forwards;animation-delay:var(--dl);transform:rotate(var(--r));opacity:.95}
+  @keyframes fall{to{transform:translateY(160vh) rotate(calc(var(--r) * -1))}}
+  .fin{position:relative;z-index:2;max-width:560px}
+  .fin h2{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;font-size:clamp(2.4rem,8vw,4.4rem);line-height:1.05;color:var(--cream);text-shadow:0 4px 40px rgba(0,0,0,.6)}
+  .fin h2 em{color:var(--gold-2)}
+  .fin p{font-family:'Caveat',cursive;font-size:clamp(1.4rem,4.5vw,1.9rem);color:var(--rose-2);margin:18px 0 26px;line-height:1.3}
+  .fin button{font-family:'Nunito',sans-serif;font-weight:600;letter-spacing:.06em;color:var(--ink);border:0;cursor:pointer;padding:12px 26px;border-radius:999px;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));box-shadow:0 8px 26px rgba(0,0,0,.4)}
+  .fw{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:fw 1.4s ease-out forwards;--x:0;--y:0}
+  @keyframes fw{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+
   /* puertas esperan a la intro */
   body.intro-on .door, body.intro-on header > *{animation-play-state:paused}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -202,6 +233,7 @@
     <p class="sub">Un recuerdo nuestro detrás de cada puerta. Ábrela cuando llegue su día y léelo despacio.</p>
     <div class="count" id="count"><b id="cnum">24</b><span id="ctxt">días para Navidad</span></div>
     <div class="divider">♡</div>
+    <div class="next-door" id="nextdoor"></div>
   </header>
 
   <section class="grid" id="grid"></section>
@@ -239,9 +271,19 @@
 
 <div class="toast" id="toast"></div>
 
+<div id="finale">
+  <div class="fin">
+    <h2>Veinticuatro recuerdos<br>y <em>toda una vida</em> por delante</h2>
+    <p id="fintext"></p>
+    <button id="finclose">Volver al calendario ♡</button>
+  </div>
+</div>
+
 <div class="modal" id="modal">
   <div class="wrap">
     <button class="close" id="close" aria-label="Cerrar">×</button>
+    <button class="nav prev" id="prev" aria-label="Anterior">‹</button>
+    <button class="nav next" id="next" aria-label="Siguiente">›</button>
     <div class="polaroid">
       <div class="tape"></div>
       <div class="pic" id="pic"></div>
@@ -258,6 +300,7 @@
 const CONFIG = {
   tarjeta: "He guardado veinticuatro recuerdos nuestros, uno para cada día hasta Navidad.\nÁbrelos despacio. Cada uno es una razón más para quererte.",
   gatos: "Duki y Pixi también te quieren",
+  final: "Feliz Navidad, mi bombón. Gracias por cada uno de estos días y por todos los que nos quedan. Te quiero.",
   anio: 2026,
   carpetaFotos: "fotos/",          // fotos/01.jpg … fotos/24.jpg
   destacados: [1, 12, 24],         // puertas grandes
@@ -330,7 +373,7 @@ for(let d=1; d<=24; d++){
   else{
     el.classList.add("ready");
     if(isToday(d)){ el.classList.add("today"); el.insertAdjacentHTML("afterbegin",'<div class="tag">hoy ♡</div>'); }
-    if(read("abierto-"+d)) { el.classList.add("open"); el.querySelector(".back").appendChild(mediaEl(d)); }
+    if(read("abierto-"+d)) { el.classList.add("open"); const b=el.querySelector(".back"); b.appendChild(mediaEl(d)); b.insertAdjacentHTML("beforeend",`<span class="badge">${d}</span>`); }
   }
   el.addEventListener("click", ()=>openDay(d, el));
   grid.appendChild(el);
@@ -347,22 +390,76 @@ function openDay(d, el){
     return;
   }
   if(!el.classList.contains("open")){
-    el.querySelector(".back").appendChild(mediaEl(d));
+    const back=el.querySelector(".back"); back.appendChild(mediaEl(d)); back.insertAdjacentHTML("beforeend",`<span class="badge">${d}</span>`);
     el.classList.add("open"); store("abierto-"+d,"1");
-    setTimeout(()=>showModal(d), 700);
+    try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
+    setTimeout(()=>showModal(d, true), 700);
   } else showModal(d);
 }
 
 const modal = document.getElementById("modal");
-function showModal(d){
-  const pic = document.getElementById("pic"); pic.innerHTML=""; pic.appendChild(mediaEl(d));
-  document.getElementById("mday").textContent = d + " de diciembre";
-  document.getElementById("mtext").textContent = CONFIG.dedicatorias[d] || "";
-  modal.classList.add("show");
+let current=0, typer=null;
+const openedDays = () => [...document.querySelectorAll(".door.open")].map(e=>+e.dataset.day).sort((a,b)=>a-b);
+function typeText(el, txt){
+  clearInterval(typer); el.innerHTML=""; const caret=document.createElement("span"); caret.className="caret"; el.appendChild(caret);
+  let i=0; typer=setInterval(()=>{ if(i>=txt.length){ clearInterval(typer); caret.remove(); return; }
+    caret.insertAdjacentText("beforebegin", txt[i++]); }, 34);
 }
-document.getElementById("close").onclick = ()=>modal.classList.remove("show");
-modal.addEventListener("click", e=>{ if(e.target===modal) modal.classList.remove("show") });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") modal.classList.remove("show") });
+function showModal(d, fresh){
+  current=d;
+  const pic = document.getElementById("pic"); pic.innerHTML=""; pic.classList.remove("dev"); pic.appendChild(mediaEl(d));
+  document.getElementById("mday").textContent = d + " de diciembre";
+  const txt = CONFIG.dedicatorias[d] || "";
+  modal.classList.add("show");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>pic.classList.add("dev")));
+  if(fresh){ document.getElementById("mtext").textContent=""; setTimeout(()=>typeText(document.getElementById("mtext"), txt), 900); }
+  else { clearInterval(typer); document.getElementById("mtext").textContent = txt; }
+  const list=openedDays(), i=list.indexOf(d);
+  document.getElementById("prev").disabled = i<=0; document.getElementById("next").disabled = i<0 || i>=list.length-1;
+}
+function step(dir){ const list=openedDays(), i=list.indexOf(current)+dir; if(list[i]) showModal(list[i]); }
+document.getElementById("prev").onclick = e=>{ e.stopPropagation(); step(-1) };
+document.getElementById("next").onclick = e=>{ e.stopPropagation(); step(1) };
+function closeModal(){ modal.classList.remove("show"); clearInterval(typer); if(current===24 && !read("final-visto")) setTimeout(showFinale, 400); }
+document.getElementById("close").onclick = closeModal;
+modal.addEventListener("click", e=>{ if(e.target===modal) closeModal() });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); if(modal.classList.contains("show")){ if(e.key==="ArrowLeft") step(-1); if(e.key==="ArrowRight") step(1);} });
+let sx=null; modal.addEventListener("touchstart", e=>sx=e.touches[0].clientX, {passive:true});
+modal.addEventListener("touchend", e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>60) step(dx<0?1:-1); });
+
+// Siguiente puerta
+(function(){
+  const el=document.getElementById("nextdoor");
+  function tick(){
+    const now=new Date(); let nxt=null;
+    for(let d=1;d<=24;d++){ if(now < unlockDate(d)){ nxt=d; break; } }
+    if(!nxt){ el.innerHTML = "Ya puedes abrir <b>todas</b> las puertas ♡"; return; }
+    const ms=unlockDate(nxt)-now, h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000);
+    const openToday = isUnlocked(nxt-1) && read("abierto-"+(nxt-1));
+    if(nxt===1 && today < unlockDate(1)){ const dd=Math.ceil(ms/86400000); el.innerHTML = `La primera puerta se abre en <b>${dd} día${dd===1?"":"s"}</b>`; }
+    else if(h>=24){ el.innerHTML = `La puerta <b>${nxt}</b> se abre mañana`; }
+    else el.innerHTML = `La puerta <b>${nxt}</b> se abre en <b>${h} h ${String(m).padStart(2,"0")} min</b>` + (openToday ? "" : " · aún tienes una por abrir ♡");
+  }
+  tick(); setInterval(tick, 30000);
+})();
+
+// Final del día 24
+const finale=document.getElementById("finale");
+document.getElementById("fintext").textContent = CONFIG.final;
+function fireworks(){ const cols=["#f3d79a","#e8a9b8","#fff6ef","#e3b96a"];
+  for(let b=0;b<5;b++) setTimeout(()=>{ const cx=10+Math.random()*80, cy=15+Math.random()*50;
+    for(let i=0;i<26;i++){ const p=document.createElement("span"); p.className="fw"; p.style.left=cx+"vw"; p.style.top=cy+"vh"; p.style.background=cols[i%4];
+      const a=i/26*Math.PI*2, r=60+Math.random()*120; p.style.setProperty("--x",Math.cos(a)*r+"px"); p.style.setProperty("--y",Math.sin(a)*r+"px");
+      finale.appendChild(p); setTimeout(()=>p.remove(),1500);} }, b*500+Math.random()*300); }
+function showFinale(){
+  finale.querySelectorAll(".rain").forEach(e=>e.remove());
+  for(let d=1; d<=24; d++){ const im=new Image(); im.src=fotoSrc(d); im.className="rain";
+    im.style.left=(Math.random()*88)+"vw"; im.style.setProperty("--d",(7+Math.random()*6)+"s"); im.style.setProperty("--dl",(d*0.45)+"s");
+    im.style.setProperty("--r",(Math.random()*30-15)+"deg"); im.onerror=()=>im.remove(); finale.appendChild(im); }
+  finale.classList.add("show"); fireworks(); setTimeout(fireworks,3000); setTimeout(fireworks,6500);
+  store("final-visto","1");
+}
+document.getElementById("finclose").onclick = ()=>finale.classList.remove("show");
 
 
 // ---------- Intro regalo ----------

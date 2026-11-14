@@ -60,35 +60,51 @@
   @media(min-width:900px){.grid{grid-template-columns:repeat(6,1fr);gap:18px}}
   .door{position:relative;aspect-ratio:1/1.15;cursor:pointer;transform-style:preserve-3d;border-radius:16px;opacity:0;animation:pop .7s cubic-bezier(.2,.8,.3,1.2) forwards;animation-delay:calc(var(--i)*40ms + .4s)}
   .door.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
-  @keyframes pop{from{opacity:0;transform:translateY(22px) scale(.92)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:translateY(22px) scale(.92) rotate(var(--rot,0deg))}to{opacity:1;transform:rotate(var(--rot,0deg))}}
   .face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .95s cubic-bezier(.4,0,.2,1)}
-  .front{transform-origin:left center;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
-    background:radial-gradient(circle at 30% 20%, rgba(255,255,255,.14), transparent 45%),radial-gradient(circle at 80% 90%, rgba(0,0,0,.25), transparent 50%),linear-gradient(160deg, var(--velvet) 0%, var(--velvet-2) 100%);
-    box-shadow:0 12px 34px rgba(0,0,0,.45), inset 0 0 0 1px rgba(243,215,154,.25)}
-  .front::before{content:"";position:absolute;inset:7px;border:1px solid rgba(243,215,154,.45);border-radius:11px;pointer-events:none}
-  .front::after{content:"";position:absolute;inset:11px;border:1px dotted rgba(243,215,154,.25);border-radius:8px;pointer-events:none}
-  .sheen{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);transform:translateX(-120%);animation:sheen 7s ease-in-out infinite;animation-delay:calc(var(--i)*.37s)}
+  .door{transform:rotate(var(--rot,0deg))}
+  .front{transform-origin:left center;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible;border-radius:6px;
+    background:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+      linear-gradient(170deg,#fbf3e4 0%,#f1e3cc 100%);
+    color:var(--ink);box-shadow:0 10px 26px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.6) inset}
+  .front::before{content:"";position:absolute;top:-9px;left:50%;width:52%;height:18px;transform:translateX(-50%) rotate(var(--tape,-3deg));border-radius:1px;opacity:.92;
+    background:var(--washi);box-shadow:0 1px 2px rgba(0,0,0,.2);pointer-events:none}
+  .front::after{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(58,20,40,.18);border-radius:4px;pointer-events:none}
+  .door:nth-child(5n+1) .front{--washi:repeating-linear-gradient(45deg,#e8a9b8 0 6px,#f4cdd6 6px 12px);--tape:-4deg}
+  .door:nth-child(5n+2) .front{--washi:radial-gradient(circle,#fff 1.5px,transparent 2px) 0 0/8px 8px #e3b96a;--tape:3deg}
+  .door:nth-child(5n+3) .front{--washi:repeating-linear-gradient(90deg,#9fc5c0 0 5px,#d6ebe8 5px 10px);--tape:-2deg}
+  .door:nth-child(5n+4) .front{--washi:linear-gradient(#f3d79a,#f3d79a);--tape:5deg}
+  .door:nth-child(5n+5) .front{--washi:repeating-linear-gradient(-45deg,#c9a9e8 0 4px,#ead9f6 4px 9px);--tape:-5deg}
+  .door:nth-child(3n+1){--rot:-1.2deg}.door:nth-child(3n+2){--rot:.8deg}.door:nth-child(3n+3){--rot:-.5deg}.door:nth-child(7n){--rot:1.6deg}
+  .doodle{position:absolute;right:8px;bottom:6px;width:26px;height:26px;opacity:.55}
+  .doodle path{fill:none;stroke:#9a4a6a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:120;stroke-dashoffset:120;animation:draw 1.4s ease forwards;animation-delay:calc(var(--i)*40ms + 1.2s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .hand-ul{position:relative;font-style:italic;color:var(--gold-2)}
+  .hand-ul::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-.08em;height:.35em;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'><path d='M2 12 C 40 4, 80 18, 120 9 S 180 6, 198 12' fill='none' stroke='%23e8a9b8' stroke-width='4' stroke-linecap='round'/></svg>") no-repeat center/100% 100%;opacity:.9}
+  .sheen{display:none}
   @keyframes sheen{0%,70%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
-  .num{font-family:'Cormorant Garamond',serif;font-size:clamp(2.3rem,5.5vw,3.4rem);font-weight:600;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));position:relative}
-  .big .num{font-size:clamp(4rem,10vw,6.5rem)}
-  .orn{font-size:1rem;margin-top:6px;color:var(--rose);opacity:.9;position:relative}
-  .big .orn{font-size:1.4rem}
-  .back{transform:rotateY(180deg);overflow:hidden;background:#2a0d1c;box-shadow:0 12px 34px rgba(0,0,0,.5);outline:2px solid var(--gold);outline-offset:-6px}
+  .num{font-family:'Caveat',cursive;font-size:clamp(2.6rem,6.5vw,4rem);font-weight:600;line-height:1;color:var(--ink);position:relative;transform:rotate(-4deg)}
+  .num.foil{background:none;-webkit-background-clip:unset;background-clip:unset;color:#4a1229;animation:none}
+  .big .num{font-size:clamp(4.5rem,11vw,7rem)}
+  .orn{font-family:'Caveat',cursive;font-size:.95rem;margin-top:4px;color:#9a4a6a;opacity:.85;position:relative}
+  .big .orn{font-size:1.25rem}
+  .back{transform:rotateY(180deg);overflow:hidden;background:var(--cream);box-shadow:0 12px 34px rgba(0,0,0,.5);border-radius:4px;padding:6px 6px 16px}
   .back img,.back .ph{width:100%;height:100%;object-fit:cover;display:block}
-  .back .badge{position:absolute;left:8px;top:8px;background:rgba(28,10,20,.75);color:var(--gold-2);font-family:'Cormorant Garamond',serif;font-weight:600;font-size:.95rem;padding:2px 8px;border-radius:999px;border:1px solid rgba(243,215,154,.5);backdrop-filter:blur(4px)}
+  .back .badge{position:absolute;left:50%;bottom:0;transform:translateX(-50%);color:#9a4a6a;font-family:'Caveat',cursive;font-size:.95rem;line-height:16px}
   .back .liked{position:absolute;right:8px;bottom:6px;color:var(--rose);font-size:1rem;text-shadow:0 0 8px rgba(0,0,0,.6)}
   .door.locked{cursor:not-allowed}
-  .door.locked .front{filter:saturate(.45) brightness(.6)}
-  .door.locked .sheen{display:none}
-  .door.locked .num{opacity:.6}
-  .door.locked .front::after{content:"🔒";border:0;inset:auto;bottom:10px;left:50%;transform:translateX(-50%);font-size:.8rem;opacity:.6}
+  .door.locked .front{filter:saturate(.5) brightness(.72)}
+  .door.locked .num{opacity:.45}
+  .door.locked .orn{opacity:.5}
+  .door.locked .doodle{opacity:.25}
   .door.ready:not(.open) .front{animation:breathe 2.8s ease-in-out infinite}
-  @keyframes breathe{0%,100%{box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 0 0 var(--glow)}50%{box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 30px 8px var(--glow)}}
-  .door.today .front{box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 0 2px var(--gold-2),0 0 36px 10px var(--glow)!important;animation:none}
-  .tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-3deg);background:var(--gold-2);color:var(--ink);font-family:'Caveat',cursive;font-size:.95rem;padding:2px 10px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:2;white-space:nowrap}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 0 var(--glow)}50%{box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 28px 8px var(--glow)}}
+  .door.today .front{box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 2px var(--rose),0 0 36px 10px var(--glow)!important;animation:none}
+  .tag{position:absolute;top:-18px;left:50%;transform:translateX(-50%) rotate(-6deg);background:var(--rose);color:var(--ink);font-family:'Caveat',cursive;font-size:.95rem;padding:2px 10px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:2;white-space:nowrap}
   .door.open .front{transform:rotateY(-180deg)}
   .door.open .back{transform:rotateY(0)}
-  .door:hover:not(.locked) .front{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 34px 6px var(--glow)}
+  .door:hover:not(.locked){transform:rotate(0) translateY(-3px)}
   .spark{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--gold-2);box-shadow:0 0 8px var(--gold-2);pointer-events:none;z-index:9;animation:spark 1s ease-out forwards;--x:0;--y:0}
   @keyframes spark{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
 
@@ -247,7 +263,7 @@
     <div class="line" id="line"></div>
     <div class="days foil" id="days"></div>
     <div class="dl" id="dayslabel"></div>
-    <button class="cta" id="cta1">toca para seguir ♡</button>
+    <button class="cta" id="cta1">toca para seguir</button>
   </div>
   <div class="act act2" id="act2">
     <div class="gift-wrap" id="gift">
@@ -257,12 +273,12 @@
       <div class="bow"><i></i><i></i></div>
       <div class="peek" style="--c:#2b2233" id="peekcat"></div>
     </div>
-    <div class="gift-hint">toca el regalo ♡</div>
+    <div class="gift-hint">ábrelo</div>
   </div>
   <div class="card" id="card">
-    <div class="to">Para mi bombón</div>
+    <div class="to">para mi bombón</div>
     <p id="cardtext"></p>
-    <button class="btn" id="go">Abrir el calendario</button>
+    <button class="btn" id="go">vale, enséñamelo</button>
   </div>
 </div>
 
@@ -273,14 +289,14 @@
 
 <main>
   <div class="topbar">
-    <button class="pill" id="albumbtn" title="Álbum de recuerdos">📷</button>
-    <button class="pill off" id="musicbtn" title="Música" hidden>♪</button>
-    <button class="pill" id="replay" title="Volver a abrir el regalo">🎁</button>
+    <button class="pill" id="albumbtn" title="Álbum de recuerdos">álbum</button>
+    <button class="pill off" id="musicbtn" title="Música" hidden>música</button>
+    <button class="pill" id="replay" title="Volver a abrir el regalo">regalo</button>
   </div>
   <header>
-    <div class="eyebrow">Para ti, cada día de diciembre</div>
-    <h1>Veinticuatro razones<br>para <em class="foil">quererte</em></h1>
-    <p class="sub">Un recuerdo nuestro detrás de cada puerta. Ábrela cuando llegue su día y léelo despacio.</p>
+    <div class="eyebrow">diciembre, contigo</div>
+    <h1>Veinticuatro días<br>de <em class="hand-ul">nosotros</em></h1>
+    <p class="sub">Una foto y unas líneas cada día. Sin trampas: cada puerta se abre cuando le toca.</p>
     <div class="count" id="count"><b id="cnum">24</b><span id="ctxt">días para Navidad</span></div>
     <div class="next-door" id="nextdoor"></div>
     <div class="progress"><div class="lbl" id="plbl"></div><div class="bar"><i id="pbar"></i><b id="pheart">♥</b></div></div>
@@ -289,7 +305,7 @@
   <section class="grid" id="grid"></section>
 
   <footer>
-    <div>Te quiero, <b>mi bombón</b> ♡</div>
+    <div>te quiero, <b>mi bombón</b></div>
     <div class="cats" id="cats"></div>
     <div class="cat-names" id="catnames"></div>
   </footer>
@@ -307,7 +323,7 @@
       <div class="pic" id="pic"><div class="bigheart" id="bigheart">♥</div></div>
       <div class="day"><span id="mday"></span><button class="lk" id="like" title="Me encanta">♥</button></div>
       <div class="text" id="mtext"></div>
-      <div class="reply"><label for="replybox">Respóndele ♡ (solo lo ves tú)</label><textarea id="replybox" placeholder="Escribe aquí lo que sientes hoy…"></textarea><div class="saved" id="savednote">guardado ♡</div></div>
+      <div class="reply"><label for="replybox">contéstame aquí (lo ves solo tú)</label><textarea id="replybox" placeholder="…"></textarea><div class="saved" id="savednote">guardado ♡</div></div>
     </div>
   </div>
 </div>
@@ -316,23 +332,23 @@
 
 <div id="album">
   <div class="topbar"><button class="pill" id="albumclose">✕</button></div>
-  <h3>Nuestro álbum</h3>
-  <div class="hint">Los recuerdos que ya has abierto, con tus notas</div>
+  <h3>nuestro álbum</h3>
+  <div class="hint">lo que ya has abierto, con lo que me has contestado</div>
   <div class="shelf" id="shelf"></div>
 </div>
 
 <div id="finale">
   <div class="fin" id="fin">
-    <h2>Veinticuatro recuerdos<br>y <em class="foil">toda una vida</em> por delante</h2>
+    <h2>Y hasta aquí<br>el <em class="hand-ul">calendario</em></h2>
     <p id="fintext"></p>
-    <button class="btn gold" id="readletter">Leer tu carta ♡</button>
+    <button class="btn gold" id="readletter">te he escrito una carta</button>
   </div>
   <div class="letter" id="letter">
     <div class="paper">
-      <h4>Mi bombón,</h4>
+      <h4>bombón,</h4>
       <div class="body" id="letterbody"></div>
       <div class="sig" id="lettersig"></div>
-      <button class="btn" id="finclose">Volver al calendario ♡</button>
+      <button class="btn" id="finclose">volver</button>
     </div>
   </div>
 </div>
@@ -348,47 +364,56 @@ const CONFIG = {
   desde: "",                       // fecha en que empezasteis, p. ej. "2021-06-12". Si la pones, la intro cuenta los días juntos. Vacío = no lo muestra.
   musica: "musica.mp3",            // archivo opcional en la raíz del proyecto; si no existe, el botón ♪ no aparece
   introLineas: [
-    "Hola, mi bombón.",
-    "Antes de que llegue la Navidad, quería recordarte algo…"
+    "oye.",
+    "sí, tú. la del pelo bonito.",
+    "antes de que llegue la navidad quería decirte una cosa…"
   ],
-  introFinal: "He preparado algo para ti.",
-  tarjeta: "He guardado veinticuatro recuerdos nuestros, uno para cada día hasta Navidad.\nÁbrelos despacio. Cada uno es una razón más para quererte.",
-  gatos: "Duki y Pixi también te quieren",
-  gatosFrases: ["miau (= te quiero)", "ronroneo aprobado", "¿otra puerta ya?", "somos tus fans nº 1", "prrr… prrr…", "hoy también eres la mejor"],
-  final: "Feliz Navidad, mi bombón. Gracias por cada uno de estos días y por todos los que nos quedan.",
-  carta: "Han sido veinticuatro días contándote, foto a foto, por qué te quiero. Pero la verdad es que no me hacen falta fotos para saberlo.\n\nMe lo recuerdas cada mañana cuando te despiertas con el pelo revuelto, cada vez que te ríes de mis tonterías, cada viaje en el que me haces sentir en casa aunque estemos a miles de kilómetros.\n\nGracias por elegirme cada día. Yo también te elijo a ti, hoy y todos los que vengan.\n\nFeliz Navidad, mi bombón.",
-  firma: "Te quiero. Marco",
+  introFinal: "bueno, veinticuatro.",
+  tarjeta: "Te he hecho un calendario de adviento.\nNada de chocolatinas: dentro hay fotos nuestras y cosas que pienso y casi nunca te digo.\nUna puerta cada día. Y no hagas trampas, que te conozco.",
+  gatos: "Duki y Pixi dicen que ellos también",
+  gatosFrases: ["miau", "esto lo ha hecho él, no nosotros", "¿y nuestra comida?", "ronroneo de aprobación", "la 24 es la buena", "déjanos dormir"],
+  final: "Ya está. Veinticuatro días. Y lo que te rondaré.",
+  carta: "No sé muy bien cómo empezar esto, así que empiezo por lo fácil: te quiero.\n\nLlevo veinticuatro días buscando fotos y me he dado cuenta de una cosa: en casi todas estoy haciendo el tonto y tú estás guapísima. Y aun así sales conmigo. No lo entiendo, pero no pienso preguntar por si acaso.\n\nGracias por los viajes, por las mañanas de no hacer nada, por reírte de mis chistes malos aunque sea por pena, y por aguantarme cuando me pongo pesado con los servidores.\n\nEl año que viene quiero más fotos. Más sitios. Más de todo. Contigo.\n\nFeliz Navidad, bombón.",
+  firma: "Marco (el de la gorra)",
   dedicatorias: {
-    1:  "Empezamos por donde empieza todo: tú, yo y unas calles de colores. Veinticuatro días para recordarte lo mucho que te quiero.",
-    2:  "Sol, flores y tú de mi mano. Con una foto así no hace falta explicar por qué fuimos tan felices allí.",
-    3:  "Tú mirando el mar y yo mirándote a ti. Siempre será así.",
-    4:  "Las mañanas lentas contigo son mi lugar favorito del mundo.",
-    5:  "Un día de sol cualquiera. Y aun así, mírame la cara: así me pones siempre que estás al lado.",
-    6:  "Sin filtros, sin planes, sin prisa. Solo nosotros. Así te quiero.",
-    7:  "Tú guapísima y yo haciendo el tonto. Es nuestra foto resumen y me encanta.",
-    8:  "Contigo cualquier cima es pequeña. Gracias por subir conmigo a todas partes.",
-    9:  "Contigo en casa es donde más me río. Que no se nos pase nunca.",
-    10: "Fuimos a ver a David y yo solo me quedé mirándote a ti. Perdón, Miguel Ángel.",
-    11: "Una ciudad preciosa y tú aún más. Me quedo con cómo nos miramos ese día.",
-    12: "Mitad del camino. Somos esto: tú y yo frente al mar de casa, pieza a pieza, construyendo algo que no se rompe.",
-    13: "Al borde del mundo y besándote. Si hay un sitio donde quiero estar siempre, es ese.",
-    14: "Un paseo cualquiera que contigo se convierte en el mejor recuerdo. Eres mi lugar favorito.",
-    15: "Besarte al atardecer sigue siendo mi plan preferido. Hoy, mañana y siempre.",
-    16: "Hay fotos que no necesitan color. Con tenerte cerca ya tengo todo lo que quiero.",
-    17: "Una cena, una sonrisa tuya y yo pensando que no hay nadie como tú.",
-    18: "Mil luces a nuestro alrededor y yo solo te miraba a ti. Siempre eres lo que más brilla.",
-    19: "Tú preciosa y yo con mi cara de siempre. Da igual la ciudad: contigo todas se vuelven bonitas.",
-    20: "Unas rosas para ti y tu sonrisa de vuelta. Sigo sin saber quién salió ganando.",
-    21: "Tú y yo de boda, elegantísimos… hasta que nos sacan una foto. Me encanta que seamos así.",
-    22: "Ese día lo pensé muy claro: algún día los de la foto seremos nosotros.",
-    23: "Esta eres tú antes de conocerme. Ya tenías esa mirada. Me habría enamorado igual.",
-    24: "Hemos llegado. Si tuviera que elegir una sola foto para explicar lo que siento por ti, sería esta. Feliz Navidad, mi amor. Te quiero."
+    1:  "Empiezo por Canarias porque fue el viaje en el que más me reí. Tú con las gafas de sol dentro del túnel. Yo sudando como un pollo. Perfecto.",
+    2:  "Esta calle la cruzamos tres veces porque no encontrábamos la panadería. Mereció la pena, sobre todo por ti ahí plantada con esas bolsas.",
+    3:  "Te hice esta sin que te dieras cuenta. Estabas mirando el mar y yo pensé: menuda suerte tengo.",
+    4:  "Las mañanas en las que no hacemos nada son mis favoritas. Pelo revuelto, gafas de sol en la cama y cero planes.",
+    5:  "Mira qué cara de tonto se me queda cuando estás al lado. Pues así ando por la vida.",
+    6:  "Tirados en el suelo, en blanco y negro porque la luz era horrible. Y aun así es de mis fotos preferidas.",
+    7:  "Tú posando bien y yo haciendo el ganso. Resumen de nuestra relación en una foto.",
+    8:  "Esa ruta en la que dijiste que era 'un paseo'. Casi me muero subiendo, pero las vistas (y tú) lo compensaron.",
+    9:  "Recién llegados al apartamento y ya haciendo el tonto delante del espejo. Me encanta que no sepamos estar serios ni un minuto.",
+    10: "Fuimos a ver al David de Miguel Ángel y acabé mirándote más a ti. Lo siento por él, lleva ahí 500 años.",
+    11: "Milán. Tú elegantísima en la Galería y yo con los pantalones cortos. Alguien tiene estilo en esta pareja y no soy yo.",
+    12: "Mitad del calendario. Los Lego de Riazor eres tú con sandalias y yo con el pelo imposible. Si lo hacen en Lego es que va en serio.",
+    13: "Un beso con viento en la cara y el mar abajo. Me da igual dónde sea: si estás tú, repito.",
+    14: "Solo tú, entre flores, con la sonrisa esa que pones cuando sabes que te estoy haciendo una foto. Me tienes loco.",
+    15: "Atardecer, hotel detrás y nosotros a lo nuestro. La gente pasaba y nos daba exactamente igual.",
+    16: "Un beso en la mejilla y tú aguantándote la risa. Esta foto huele a verano y a crema solar.",
+    17: "Cena de las buenas. Tú guapa, yo con cara de haber comido demasiado. Lo normal.",
+    18: "La sala de las luces infinitas. Había mil reflejos de nosotros y en todos te estaba mirando.",
+    19: "Bilbao, frío, y yo con la cara de sueño de siempre. Tú en cambio sales perfecta. Ya ni me sorprende.",
+    20: "Las rosas te las llevé sin motivo. Y esa carita que pusiste es el motivo para seguir llevándotelas.",
+    21: "De boda, los dos arregladísimos… y a los dos segundos sacando la lengua. No tenemos arreglo y me encanta.",
+    22: "Esta foto la miro mucho. Tú de granate, yo de traje, un beso en una puerta de piedra. Un día nos tocará a nosotros, ya lo sabes.",
+    23: "Mira qué cosa. Esos rizos y esa mirada ya eran tuyos antes de conocerme. Me habría enamorado igual, a cualquier edad.",
+    24: "La 24 es esta porque es la que tengo de fondo en el móvil. Un beso debajo de los árboles, los dos elegantes, sin cara de tontos por una vez. Feliz Navidad, bombón. Te quiero muchísimo."
   }
 };
 /* ========================================================= */
 
 const PREVIEW = location.hash === "#preview";
-const ORN = ["♡","✦","❄","♡","✧","❅","♡","✦","❄","♡","✧","❅","♡","✦","❄","♡","✧","❅","♡","✦","❄","♡","✧","✦"];
+const ORN = ["dic","","","","","","","","","","","mitad","","","","","","","","","","","casi","☆"];
+const DOODLES = [
+  '<svg class="doodle" viewBox="0 0 24 24"><path d="M12 20 C 4 14, 2 8, 6 5 C 9 3, 12 6, 12 8 C 12 6, 15 3, 18 5 C 22 8, 20 14, 12 20Z"/></svg>',
+  '<svg class="doodle" viewBox="0 0 24 24"><path d="M12 2 L13.5 9 L21 9 L15 13 L17 20 L12 16 L7 20 L9 13 L3 9 L10.5 9Z"/></svg>',
+  '<svg class="doodle" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>',
+  '<svg class="doodle" viewBox="0 0 24 24"><path d="M4 12 c3 -6 13 -6 16 0 c-3 6 -13 6 -16 0 M12 10 a2 2 0 1 0 0 4 a2 2 0 1 0 0 -4"/></svg>',
+  '<svg class="doodle" viewBox="0 0 24 24"><path d="M5 19 Q 12 4 19 19 M9 19 Q 12 13 15 19"/></svg>',
+  '<svg class="doodle" viewBox="0 0 24 24"><path d="M3 14 q4 -8 9 -4 q5 4 9 -4 M3 19 q4 -8 9 -4 q5 4 9 -4"/></svg>'
+];
 const $ = id => document.getElementById(id);
 function store(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
 function read(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
@@ -440,7 +465,7 @@ function purrSound(){ const c=ac(); if(!c) return; const t=c.currentTime; const 
 
 /* ---------- Progreso ---------- */
 function updateProgress(){ const n=document.querySelectorAll(".door.open").length; const p=n/24*100;
-  $("plbl").textContent = n===0 ? "Aún no has abierto ninguna puerta" : n===24 ? "¡Las 24 abiertas! ♡" : `${n} de 24 recuerdos abiertos`;
+  $("plbl").textContent = n===0 ? "todavía ninguna" : n===24 ? "las 24. ya está." : `${n} de 24`;
   $("pbar").style.width=p+"%"; $("pheart").style.left=Math.max(2,p)+"%"; }
 
 /* ---------- Puertas ---------- */
@@ -451,9 +476,9 @@ const grid = $("grid");
 for(let d=1; d<=24; d++){
   const el = document.createElement("div"); el.className = "door"; el.style.setProperty("--i", d); el.dataset.day = d;
   if(CONFIG.destacados.includes(d)) el.classList.add("big");
-  el.innerHTML = `<div class="face front"><div class="sheen"></div><div class="num foil">${d}</div><div class="orn">${ORN[d-1]}</div></div><div class="face back"></div>`;
+  el.innerHTML = `<div class="face front"><div class="num">${d}</div><div class="orn">${ORN[d-1]}</div>${DOODLES[d%DOODLES.length]}</div><div class="face back"></div>`;
   if(!isUnlocked(d)) el.classList.add("locked");
-  else { el.classList.add("ready"); if(isToday(d)){ el.classList.add("today"); el.insertAdjacentHTML("afterbegin",'<div class="tag">hoy ♡</div>'); }
+  else { el.classList.add("ready"); if(isToday(d)){ el.classList.add("today"); el.insertAdjacentHTML("afterbegin",'<div class="tag">hoy</div>'); }
     if(read("abierto-"+d)) { el.classList.add("open"); fillBack(el,d); } }
   el.addEventListener("click", ()=>openDay(d, el)); grid.appendChild(el);
 }
@@ -466,7 +491,7 @@ function sparks(el){ const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy
     s.style.background = i%3? "var(--gold-2)":"var(--rose)"; document.body.appendChild(s); setTimeout(()=>s.remove(),1000); } }
 function openDay(d, el){
   if(!isUnlocked(d)){ const diff = Math.ceil((unlockDate(d)-today)/86400000);
-    showToast(diff===1 ? "Paciencia… se abre mañana ♡" : `Se abre en ${diff} días, el ${d} de diciembre 🔒`);
+    showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); chime(); sparks(el);

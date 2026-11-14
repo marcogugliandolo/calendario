@@ -1,0 +1,7 @@
+services:
+  adviento:
+    build: .
+    container_name: adviento
+    restart: unless-stopped
+    ports:
+      - "8090:80"

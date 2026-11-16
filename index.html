@@ -135,7 +135,13 @@
   .bigheart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);color:#fff;font-size:6rem;text-shadow:0 0 30px rgba(0,0,0,.4);pointer-events:none;opacity:0}
   .bigheart.go{animation:bh 1s ease-out forwards}
   @keyframes bh{0%{transform:translate(-50%,-50%) scale(0);opacity:0}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}60%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
-  .ph{display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-size:1.6rem;color:#fff;text-align:center;padding:10px;background:linear-gradient(135deg,var(--velvet),var(--wine-2))}
+  .ph{display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-size:1.6rem;color:#fff;text-align:center;padding:10px;background:linear-gradient(135deg,var(--rose),var(--red))}
+  .ph.vale{flex-direction:column;gap:6px;background:repeating-linear-gradient(45deg,#fff 0 10px,#ffe0e8 10px 20px);color:var(--ink);border:3px dashed var(--red);outline:6px solid #fff;outline-offset:-9px}
+  .ph.vale .vt{font-size:1.2rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+  .ph.vale .vx{font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.15;font-weight:600}
+  .ph.vale .vn{font-size:1rem;opacity:.7}
+  .vid{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  .back .vid{pointer-events:none}
   .day{font-family:'Caveat',cursive;font-size:1.3rem;color:var(--red);margin:14px 4px 2px;display:flex;justify-content:space-between;align-items:center}
   .day .lk{background:none;border:0;font-size:1.4rem;cursor:pointer;color:#c9c0c4;transition:transform .2s}
   .day .lk.on{color:#d6336c;transform:scale(1.15)}
@@ -322,7 +328,7 @@
     <div class="hdr-bear" id="hdrbear"></div>
     <div class="eyebrow">diciembre, contigo</div>
     <h1>Veinticuatro días<br>de <em class="hand-ul">nosotros</em></h1>
-    <p class="sub">Una foto y unas líneas cada día. Sin trampas: cada puerta se abre cuando le toca.</p>
+    <p class="sub">Una sorpresa cada día hasta Navidad. Sin trampas: cada puerta se abre cuando le toca.</p>
     <div class="count" id="count"><b id="cnum">24</b><span id="ctxt">días para Navidad</span></div>
     <div class="next-door" id="nextdoor"></div>
     <div class="progress"><div class="lbl" id="plbl"></div><div class="bar"><i id="pbar"></i><b id="pheart">♥</b></div></div>
@@ -387,6 +393,12 @@ const CONFIG = {
   anio: 2026,
   carpetaFotos: "fotos/",
   destacados: [1, 12, 24],
+  // Sorpresas que no son una imagen. Ejemplos (borra o cambia):
+  //   7:  { tipo: "video", src: "videos/07.mp4" },                // vídeo en vez de imagen (pon el archivo en videos/)
+  //   9:  { tipo: "vale",  titulo: "Vale por", texto: "una cena donde tú elijas", nota: "sin fecha de caducidad" },
+  //   15: { tipo: "texto", titulo: "hoy no hay imagen", texto: "hoy la sorpresa te la doy en persona a las 20:00" },
+  especiales: {
+  },
   desde: "",                       // fecha en que empezasteis, p. ej. "2021-06-12". Si la pones, la intro cuenta los días juntos. Vacío = no lo muestra.
   musica: "musica.mp3",            // archivo opcional en la raíz del proyecto; si no existe, el botón ♪ no aparece
   introLineas: [
@@ -395,11 +407,11 @@ const CONFIG = {
     "y te mereces todo lo bonito que hay en él."
   ],
   introFinal: "por eso, esto es para ti.",
-  tarjeta: "Te he hecho un calendario de adviento.\nNada de chocolatinas: dentro hay fotos nuestras y cosas que pienso y casi nunca te digo.\nUna puerta cada día. Y no hagas trampas, que te conozco.",
+  tarjeta: "Te he hecho un calendario de adviento.\nNada de chocolatinas: dentro hay cosas nuestras y cosas que pienso y casi nunca te digo.\nUna puerta cada día. Y no hagas trampas, que te conozco.",
   gatos: "Duki y Pixi dicen que ellos también",
   gatosFrases: ["miau", "esto lo ha hecho él, no nosotros", "¿y nuestra comida?", "ronroneo de aprobación", "la 24 es la buena", "déjanos dormir"],
   final: "Ya está. Veinticuatro días. Y lo que te rondaré.",
-  carta: "No sé muy bien cómo empezar esto, así que empiezo por lo fácil: te quiero.\n\nLlevo veinticuatro días buscando fotos y me he dado cuenta de una cosa: en casi todas estoy haciendo el tonto y tú estás guapísima. Y aun así sales conmigo. No lo entiendo, pero no pienso preguntar por si acaso.\n\nGracias por los viajes, por las mañanas de no hacer nada, por reírte de mis chistes malos aunque sea por pena, y por aguantarme cuando me pongo pesado con los servidores.\n\nEl año que viene quiero más fotos. Más sitios. Más de todo. Contigo.\n\nFeliz Navidad, bombón.",
+  carta: "No sé muy bien cómo empezar esto, así que empiezo por lo fácil: te quiero.\n\nLlevo veinticuatro días repasando recuerdos y me he dado cuenta de una cosa: en casi todos estoy haciendo el tonto y tú estás guapísima. Y aun así sales conmigo. No lo entiendo, pero no pienso preguntar por si acaso.\n\nGracias por los viajes, por las mañanas de no hacer nada, por reírte de mis chistes malos aunque sea por pena, y por aguantarme cuando me pongo pesado con los servidores.\n\nEl año que viene quiero más días así. Más sitios. Más de todo. Contigo.\n\nFeliz Navidad, bombón.",
   firma: "Marco (el de la gorra)",
   dedicatorias: {
     1:  "Empiezo por Canarias porque fue el viaje en el que más me reí. Tú con las gafas de sol dentro del túnel. Yo sudando como un pollo. Perfecto.",
@@ -491,12 +503,15 @@ function purrSound(){ const c=ac(); if(!c) return; const t=c.currentTime; const 
 
 /* ---------- Progreso ---------- */
 function updateProgress(){ const n=document.querySelectorAll(".door.open").length; const p=n/24*100;
-  $("plbl").textContent = n===0 ? "todavía ninguna" : n===24 ? "las 24. ya está." : `${n} de 24`;
+  $("plbl").textContent = n===0 ? "todavía ninguna" : n===24 ? "las 24. ya está." : `${n} de 24 sorpresas`;
   $("pbar").style.width=p+"%"; $("pheart").style.left=Math.max(2,p)+"%"; }
 
 /* ---------- Puertas ---------- */
-function mediaEl(d){ const img = new Image(); img.src = fotoSrc(d); img.alt = "Día "+d; img.loading="lazy";
-  img.onerror = () => { const ph = document.createElement("div"); ph.className="ph"; ph.textContent="Foto del día "+d; img.replaceWith(ph) }; return img; }
+function mediaEl(d, big){ const sp = CONFIG.especiales[d];
+  if(sp && sp.tipo==="video"){ const v=document.createElement("video"); v.src=sp.src; v.playsInline=true; v.muted=!big; v.loop=!big; v.autoplay=true; v.controls=!!big; v.className="vid"; v.poster=fotoSrc(d); return v; }
+  if(sp && (sp.tipo==="vale" || sp.tipo==="texto")){ const c=document.createElement("div"); c.className="ph vale"; c.innerHTML=`<div class="vt">${sp.titulo||""}</div><div class="vx">${sp.texto||""}</div>`+(sp.nota?`<div class="vn">${sp.nota}</div>`:""); return c; }
+  const img = new Image(); img.src = fotoSrc(d); img.alt = "Día "+d; img.loading="lazy";
+  img.onerror = () => { const ph = document.createElement("div"); ph.className="ph"; ph.textContent="Día "+d; img.replaceWith(ph) }; return img; }
 function fillBack(el,d){ const b=el.querySelector(".back"); b.innerHTML=""; b.appendChild(mediaEl(d)); b.insertAdjacentHTML("beforeend",`<span class="badge">${d}</span>` + (read("like-"+d)?'<span class="liked">♥</span>':"")); }
 const grid = $("grid");
 for(let d=1; d<=24; d++){
@@ -532,7 +547,7 @@ const openedDays = () => [...document.querySelectorAll(".door.open")].map(e=>+e.
 function typeText(el, txt, speed=34, done){ clearInterval(typer); el.innerHTML=""; const caret=document.createElement("span"); caret.className="caret"; el.appendChild(caret);
   let i=0; typer=setInterval(()=>{ if(i>=txt.length){ clearInterval(typer); caret.remove(); done&&done(); return; } caret.insertAdjacentText("beforebegin", txt[i++]); }, speed); return ()=>{clearInterval(typer); el.textContent=txt; done&&done();} }
 function showModal(d, fresh){
-  current=d; const pic=$("pic"); [...pic.querySelectorAll("img,.ph")].forEach(e=>e.remove()); pic.classList.remove("dev"); pic.insertBefore(mediaEl(d), pic.firstChild);
+  current=d; const pic=$("pic"); [...pic.querySelectorAll("img,video,.ph")].forEach(e=>e.remove()); pic.classList.remove("dev"); pic.insertBefore(mediaEl(d, true), pic.firstChild);
   $("mday").textContent = d + " de diciembre"; const txt = CONFIG.dedicatorias[d] || "";
   $("like").classList.toggle("on", !!read("like-"+d));
   $("replybox").value = read("nota-"+d) || ""; $("savednote").style.opacity=0;
@@ -551,7 +566,7 @@ modal.addEventListener("touchend", e=>{ if(sx===null) return; const dx=e.changed
 function setLike(d, on){ if(on) store("like-"+d,"1"); else del("like-"+d); $("like").classList.toggle("on",on); const door=document.querySelector(`.door[data-day="${d}"]`); if(door&&door.classList.contains("open")) fillBack(door,d); }
 $("like").onclick = ()=>{ const on=!read("like-"+current); setLike(current,on); if(on){ $("bigheart").classList.remove("go"); void $("bigheart").offsetWidth; $("bigheart").classList.add("go"); sparkleSound(); } };
 let lastTap=0; $("pic").addEventListener("click", e=>{ const now=Date.now(); if(now-lastTap<320){ lastTap=0; setLike(current,true); $("bigheart").classList.remove("go"); void $("bigheart").offsetWidth; $("bigheart").classList.add("go"); sparkleSound(); try{navigator.vibrate&&navigator.vibrate(20)}catch(x){} }
-  else { lastTap=now; setTimeout(()=>{ if(lastTap===now){ const im=$("pic").querySelector("img"); if(im){ $("zoomimg").src=im.src; $("zoom").classList.add("show"); } } },330); } });
+  else { lastTap=now; setTimeout(()=>{ if(lastTap===now){ const im=$("pic").querySelector("img"); if(im && !CONFIG.especiales[current]){ $("zoomimg").src=im.src; $("zoom").classList.add("show"); } } },330); } });
 $("zoom").onclick = ()=>$("zoom").classList.remove("show");
 // nota
 let noteT; $("replybox").addEventListener("input", e=>{ clearTimeout(noteT); noteT=setTimeout(()=>{ const v=e.target.value.trim(); if(v) store("nota-"+current,v); else del("nota-"+current); $("savednote").style.opacity=1; setTimeout(()=>$("savednote").style.opacity=0,1200); },500); });
@@ -622,7 +637,7 @@ function fireworks(){ const cols=["#f3d79a","#e8a9b8","#fff6ef","#e3b96a"];
     for(let i=0;i<26;i++){ const p=document.createElement("span"); p.className="fw"; p.style.left=cx+"vw"; p.style.top=cy+"vh"; p.style.background=cols[i%4];
       const a=i/26*Math.PI*2, r=60+Math.random()*120; p.style.setProperty("--x",Math.cos(a)*r+"px"); p.style.setProperty("--y",Math.sin(a)*r+"px"); finale.appendChild(p); setTimeout(()=>p.remove(),1500);} }, b*500+Math.random()*300); }
 function showFinale(){ finale.querySelectorAll(".rain").forEach(e=>e.remove()); $("letter").classList.remove("show"); $("fin").style.opacity=1;
-  for(let d=1; d<=24; d++){ const im=new Image(); im.src=fotoSrc(d); im.className="rain"; im.style.left=(Math.random()*88)+"vw"; im.style.setProperty("--d",(7+Math.random()*6)+"s"); im.style.setProperty("--dl",(d*0.45)+"s"); im.style.setProperty("--r",(Math.random()*30-15)+"deg"); im.onerror=()=>im.remove(); finale.appendChild(im); }
+  for(let d=1; d<=24; d++){ if(CONFIG.especiales[d] && CONFIG.especiales[d].tipo!=="video") continue; const im=new Image(); im.src=fotoSrc(d); im.className="rain"; im.style.left=(Math.random()*88)+"vw"; im.style.setProperty("--d",(7+Math.random()*6)+"s"); im.style.setProperty("--dl",(d*0.45)+"s"); im.style.setProperty("--r",(Math.random()*30-15)+"deg"); im.onerror=()=>im.remove(); finale.appendChild(im); }
   finale.classList.add("show"); fireworks(); setTimeout(fireworks,3000); setTimeout(fireworks,6500); store("final-visto","1"); }
 $("readletter").onclick = ()=>{ $("fin").style.opacity=0; $("letter").classList.add("show"); $("lettersig").classList.remove("on"); $("lettersig").textContent=CONFIG.firma;
   const skip = typeText($("letterbody"), CONFIG.carta, 28, ()=>$("lettersig").classList.add("on")); $("letterbody").onclick = skip; };

@@ -7,3 +7,4 @@
 - Música opcional: pon un `musica.mp3` en la raíz y aparecerá el botón ♪ (arranca al abrir el regalo).
 - `CONFIG.desde` (p. ej. `"2021-06-12"`): si lo rellenas, la intro cuenta los días que lleváis juntos.
 - Doble toque en el botón 🎁 vuelve a mostrar el final del día 24 (una vez abierto).
+- Sorpresas que no son imagen: `CONFIG.especiales` (vídeo en `videos/NN.mp4`, "vale por…" o texto). Ver ejemplos comentados en el propio bloque.

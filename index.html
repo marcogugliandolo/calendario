@@ -217,7 +217,14 @@
     .narr{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:0}
   .speech{position:relative;background:#fff;border:2px solid var(--rose);border-radius:22px;padding:18px 22px;max-width:min(86vw,460px);box-shadow:0 12px 30px rgba(201,58,88,.2)}
   .speech::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:12px solid transparent;border-top-color:#fff;filter:drop-shadow(0 2px 0 var(--rose))}
-  .bear{width:min(44vw,180px);height:auto;margin-top:18px;filter:drop-shadow(0 10px 20px rgba(201,58,88,.25));animation:bearbob 3s ease-in-out infinite}
+  .trio{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-top:18px}
+  .trio .cw{position:relative;width:min(20vw,84px);transform:translateY(-6px)}
+  .trio .cw .cat{width:100%}
+  .trio .cw:last-child .cat{transform:scaleX(-1)}
+  .trio .bubble.pb{font-size:1rem;white-space:nowrap;bottom:100%}
+  #icat-a .bubble.pb{left:70%}
+  #icat-b .bubble.pb{left:30%}
+  .bear{width:min(44vw,180px);height:auto;margin-top:0;filter:drop-shadow(0 10px 20px rgba(201,58,88,.25));animation:bearbob 3s ease-in-out infinite}
   @keyframes bearbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
   .act1 .line{font-family:'Caveat',cursive;font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.2;color:var(--ink);min-height:2.4em;position:relative;z-index:1}
   .act1 .line .caret{display:inline-block;width:2px;height:1em;background:var(--red);vertical-align:-2px;margin-left:3px;animation:blink 1s step-end infinite}
@@ -299,7 +306,7 @@
     <div class="starfield" id="stars"></div>
     <div class="narr">
       <div class="speech"><div class="line" id="line"></div><div class="days" id="days"></div><div class="dl" id="dayslabel"></div></div>
-      <div id="bear1"></div>
+      <div class="trio"><div class="cw" style="--c:#d9944a" id="icat-a"><div class="bubble pb"></div></div><div id="bear1"></div><div class="cw" style="--c:#2b2233" id="icat-b"><div class="bubble pb"></div></div></div>
     </div>
     <button class="cta" id="cta1">toca para seguir</button>
   </div>
@@ -415,12 +422,19 @@ const CONFIG = {
     "sí, hablo. llevo meses callado en la cama escuchándolo todo.",
     "todo.",
     "y después de pensarlo mucho he llegado a una conclusión muy seria:",
-    "eres, sin ninguna duda, la mejor chica del mundo.",
+    "eres, sin ninguna duda, la mejor novia del mundo.",
     "y te mereces que cada día sea tan bonito como tú.",
     "así que me he puesto a preparar algo. con ayuda, que no tengo pulgares.",
     "los gatos han supervisado. más o menos."
   ],
   introFinal: "veinticuatro cosas. una cada día, hasta navidad. están todas aquí dentro.",
+  // Lo que dicen los gatos al terminar cada frase del osito (índice de la frase, empezando en 0). a = atigrado, b = blanco y negro
+  introGatos: {
+    2: { a: "nosotros también", b: "todo." },
+    5: { a: "y la mejor mamá", b: "confirmado" },
+    7: { a: "nosotros tampoco" },
+    8: { a: "hemos dormido encima", b: "eso es supervisar" }
+  },
   tarjeta: "Te he hecho un calendario de adviento.\nNada de chocolatinas: dentro hay cosas nuestras y cosas que pienso y casi nunca te digo.\nUna puerta cada día. Y no hagas trampas, que te conozco.",
   gatos: "Duki y Pixi dicen que ellos también",
   gatosFrases: ["miau", "esto lo ha hecho él, no nosotros", "¿y nuestra comida?", "ronroneo de aprobación", "la 24 es la buena", "déjanos dormir"],
@@ -648,6 +662,9 @@ const bearHugSVG = `<svg class="bear hug" viewBox="0 0 120 130" aria-hidden="tru
   <circle cx="52" cy="104" r="5" fill="var(--bear-2)"/><circle cx="68" cy="104" r="5" fill="var(--bear-2)"/>
 </svg>`;
 $("bear1").innerHTML = bearSVG; $("hdrbear").innerHTML = bearSVG;
+$("icat-a").insertAdjacentHTML("beforeend", catSVG("a","tabby")); $("icat-b").insertAdjacentHTML("beforeend", catSVG("b","tuxedo"));
+function catSay(which, txt, delay=0){ const cw=$("icat-"+which), b=cw.querySelector(".bubble"), cat=cw.querySelector(".cat");
+  setTimeout(()=>{ b.textContent=txt; b.classList.add("show"); cat.classList.remove("purr"); void cat.offsetWidth; cat.classList.add("purr"); setTimeout(()=>b.classList.remove("show"), 2600); }, delay); }
 $("card").insertAdjacentHTML("afterbegin", '<div class="card-bear">'+bearHugSVG+'</div>');
 $("fin").insertAdjacentHTML("afterbegin", '<div class="fin-bear">'+bearHugSVG+'</div>');
 $("cats").innerHTML = `<div class="cw" style="--c:#d9944a"><div class="bubble"></div>${catSVG("a","tabby")}</div><div class="cw" style="--c:#2b2233"><div class="bubble"></div>${catSVG("b","tuxedo")}</div>`;
@@ -681,10 +698,12 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
     typing = ()=>{ clearInterval(seq); typing=null; el.textContent=txt; done&&done(null); };
     seq=setInterval(()=>{ if(i>=txt.length){ clearInterval(seq); typing=null; done&&done(c); return; } c.insertAdjacentText("beforebegin", txt[i++]); }, speed); }
   function act1(){
-    a1.classList.add("on"); a2.classList.remove("on"); $("days").classList.remove("on"); $("dayslabel").classList.remove("on"); $("cta1").classList.remove("on"); $("days").textContent="";
+    a1.classList.add("on"); a2.classList.remove("on"); document.querySelectorAll("#act1 .bubble").forEach(b=>b.classList.remove("show")); $("days").classList.remove("on"); $("dayslabel").classList.remove("on"); $("cta1").classList.remove("on"); $("days").textContent="";
     const lines=[...CONFIG.introLineas]; let k=0;
     window.__introNext = ()=>{ if(typing){ typing(); return; } clearTimeout(t1); nextLine(); };
-    function nextLine(){ if(k<lines.length){ const txt=lines[k++]; typeLine($("line"), txt, 50, ()=>{ t1=setTimeout(nextLine, k<lines.length? (txt.length<8? 1100 : 1700) : 900); }); }
+    function nextLine(){ if(k<lines.length){ const idx=k, txt=lines[k++]; const g=(CONFIG.introGatos||{})[idx];
+        typeLine($("line"), txt, 50, ()=>{ let extra=0; if(g){ if(g.a) catSay("a", g.a, 350); if(g.b) catSay("b", g.b, g.a? 1300 : 350); extra = g.b? 2200 : 1200; }
+          t1=setTimeout(nextLine, (k<lines.length? (txt.length<8? 1100 : 1700) : 900) + extra); }); }
       else { if(CONFIG.desde){ const ms=today - new Date(CONFIG.desde+"T00:00:00"); const dias=Math.max(0,Math.floor(ms/86400000)); $("days").textContent=dias.toLocaleString("es-ES"); $("dayslabel").textContent="días queriéndote"; $("days").classList.add("on"); $("dayslabel").classList.add("on"); t1=setTimeout(()=>{ typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); }, 2200); }
              else { typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); } } }
     t1=setTimeout(nextLine, 600);

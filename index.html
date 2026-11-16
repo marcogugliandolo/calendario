@@ -206,6 +206,7 @@
       repeating-linear-gradient(0deg, rgba(240,138,166,.10) 0 14px, transparent 14px 28px),repeating-linear-gradient(90deg, rgba(240,138,166,.10) 0 14px, transparent 14px 28px),
       linear-gradient(180deg,#fff6f8 0%,#ffe4eb 60%,#ffd6e0 100%);transition:opacity .9s, visibility .9s}
   #intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:5;background:rgba(255,255,255,.75);border:1.5px solid var(--rose);color:var(--rose-2);font-family:'Caveat',cursive;font-size:1.1rem;padding:5px 12px;border-radius:999px;cursor:pointer}
   .act{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity .8s, visibility .8s}
   .act.on{opacity:1;visibility:visible}
   .starfield{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -302,6 +303,7 @@
 </head>
 <body>
 <div id="intro">
+  <button class="skip" id="skip">saltar ›</button>
   <div class="act act1" id="act1">
     <div class="starfield" id="stars"></div>
     <div class="narr">
@@ -720,6 +722,7 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
       setTimeout(()=>{ $("peekbubble").classList.add("show"); purrSound(); },1500); setTimeout(()=>$("peekbubble").classList.remove("show"),4200);
       setTimeout(()=>card.classList.add("show"),2600); setTimeout(()=>{ $("cardbubble").classList.add("show"); purrSound(); },4300); setTimeout(()=>$("cardbubble").classList.remove("show"),8000); },620); });
   $("go").addEventListener("click", finish);
+  $("skip").addEventListener("click", e=>{ e.stopPropagation(); finish(); });
   $("replay").addEventListener("click", ()=>{ start(); window.scrollTo({top:0}); });
   if(read("intro-vista") && !PREVIEW) finish(); else start();
 })();

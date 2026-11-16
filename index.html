@@ -247,6 +247,11 @@
   .gift-wrap.opened .glowbeam{height:160%}
   .gift-hint{margin-top:34px;font-family:'Caveat',cursive;font-size:1.6rem;color:var(--red);animation:blink 1.8s ease-in-out infinite}
   .gift-wrap.opened + .gift-hint{opacity:0;transition:.3s}
+  .peek .bubble.pb{bottom:100%;font-size:1rem;z-index:5}
+  .cardcat{position:absolute;right:-18px;bottom:-26px;width:72px;transform:translateY(40px) scale(.6);opacity:0;transition:transform .8s 1.1s cubic-bezier(.2,.9,.3,1.3), opacity .5s 1.1s}
+  .card.show .cardcat{transform:none;opacity:1}
+  .cardcat .cat{width:100%}
+  .cardcat .bubble.pb{bottom:100%;font-size:1rem;white-space:nowrap}
   .peek{position:absolute;right:-26%;bottom:4%;width:64px;transform:translateY(100%);transition:transform 1.2s .5s cubic-bezier(.2,.9,.3,1.2);z-index:-1}
   .gift-wrap.opened .peek{transform:translateY(0)}
   .card{position:absolute;left:50%;top:50%;width:min(86vw,360px);transform:translate(-50%,-30%) scale(.7);opacity:0;pointer-events:none;background:#fff;color:var(--ink);padding:28px 24px 24px;overflow:visible;border-radius:14px;text-align:center;box-shadow:0 30px 70px rgba(201,58,88,.35), 0 0 0 2px var(--rose);transition:transform .9s cubic-bezier(.2,.9,.3,1.1), opacity .6s;z-index:3}
@@ -304,7 +309,7 @@
       <div class="box"></div>
       <div class="lid"></div>
       <div class="bow"><i></i><i></i></div>
-      <div class="peek" style="--c:#d9944a" id="peekcat"></div>
+      <div class="peek" style="--c:#d9944a" id="peekcat"><div class="bubble pb" id="peekbubble">hola, mamá</div></div>
     </div>
     <div class="gift-hint">ábrelo</div>
   </div>
@@ -312,6 +317,7 @@
     <div class="to">para mi bombón</div>
     <p id="cardtext"></p>
     <button class="btn" id="go">vale, enséñamelo</button>
+    <div class="cardcat" style="--c:#2b2233" id="cardcat"><div class="bubble pb" id="cardbubble">te queremos, mamá</div></div>
   </div>
 </div>
 
@@ -604,7 +610,7 @@ const catSVG = (cls, kind) => `<svg class="cat ${cls}" viewBox="0 0 100 90" aria
   <path d="M49 44 L55 44 L52 48 Z" fill="var(--rose)"/><path d="M52 48 Q48 53 44 50 M52 48 Q56 53 60 50" fill="none" stroke="#1a0a12" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
   <path d="M28 42 L14 40 M28 46 L15 49 M76 42 L90 40 M76 46 L89 49" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-linecap="round"/>
   ${kind==="tuxedo" ? "" : '<ellipse cx="40" cy="84" rx="9" ry="4.5" fill="var(--c)"/><ellipse cx="64" cy="84" rx="9" ry="4.5" fill="var(--c)"/>'}</svg>`;
-$("peekcat").innerHTML = catSVG("a","tabby");
+$("peekcat").insertAdjacentHTML("beforeend", catSVG("a","tabby")); $("cardcat").insertAdjacentHTML("beforeend", catSVG("b","tuxedo"));
 const bearSVG = `<svg class="bear" viewBox="0 0 120 120" aria-hidden="true">
   <circle cx="28" cy="30" r="16" fill="var(--bear)"/><circle cx="92" cy="30" r="16" fill="var(--bear)"/>
   <circle cx="28" cy="30" r="8" fill="#f6b8c6"/><circle cx="92" cy="30" r="8" fill="#f6b8c6"/>
@@ -675,7 +681,7 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
              else { typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); } } }
     t1=setTimeout(nextLine, 600);
   }
-  function act2(){ clearSeq(); a1.classList.remove("on"); a2.classList.add("on"); gift.classList.remove("opened","shake"); card.classList.remove("show"); opening=false; }
+  function act2(){ clearSeq(); a1.classList.remove("on"); a2.classList.add("on"); gift.classList.remove("opened","shake"); card.classList.remove("show"); $("peekbubble").classList.remove("show"); $("cardbubble").classList.remove("show"); opening=false; }
   function start(){ document.body.classList.add("intro-on"); intro.classList.remove("hide"); card.classList.remove("show"); act1(); }
   function finish(){ clearSeq(); intro.classList.add("hide"); document.body.classList.remove("intro-on"); store("intro-vista","1"); }
   function hearts(){ const syms=["♥","♡","✦","❀","♥"]; for(let i=0;i<34;i++){ const s=document.createElement("span"); s.className="burst"; s.textContent=syms[i%syms.length];
@@ -683,7 +689,9 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
   a1.addEventListener("click", ()=>{ ac(); if($("cta1").classList.contains("on")) act2(); else { clearSeq(); $("line").textContent=CONFIG.introFinal; $("cta1").classList.add("on"); if(CONFIG.desde){ $("days").classList.add("on"); $("dayslabel").classList.add("on"); } } });
   let opening=false;
   gift.addEventListener("click", ()=>{ if(opening) return; opening=true; ac(); gift.classList.add("shake");
-    setTimeout(()=>{ gift.classList.remove("shake"); gift.classList.add("opened"); hearts(); sparkleSound(); window.music && window.music.start(); setTimeout(()=>card.classList.add("show"),700); },620); });
+    setTimeout(()=>{ gift.classList.remove("shake"); gift.classList.add("opened"); hearts(); sparkleSound(); window.music && window.music.start();
+      setTimeout(()=>{ $("peekbubble").classList.add("show"); purrSound(); },1500); setTimeout(()=>$("peekbubble").classList.remove("show"),4200);
+      setTimeout(()=>card.classList.add("show"),2600); setTimeout(()=>{ $("cardbubble").classList.add("show"); purrSound(); },4300); setTimeout(()=>$("cardbubble").classList.remove("show"),8000); },620); });
   $("go").addEventListener("click", finish);
   $("replay").addEventListener("click", ()=>{ start(); window.scrollTo({top:0}); });
   if(read("intro-vista") && !PREVIEW) finish(); else start();

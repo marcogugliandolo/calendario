@@ -306,7 +306,7 @@
     <div class="starfield" id="stars"></div>
     <div class="narr">
       <div class="speech"><div class="line" id="line"></div><div class="days" id="days"></div><div class="dl" id="dayslabel"></div></div>
-      <div class="trio"><div class="cw" style="--c:#d9944a" id="icat-a"><div class="bubble pb"></div></div><div id="bear1"></div><div class="cw" style="--c:#2b2233" id="icat-b"><div class="bubble pb"></div></div></div>
+      <div class="trio"><div class="cw" style="--c:#8f8276" id="icat-a"><div class="bubble pb"></div></div><div id="bear1"></div><div class="cw" style="--c:#2b2233" id="icat-b"><div class="bubble pb"></div></div></div>
     </div>
     <button class="cta" id="cta1">toca para seguir</button>
   </div>
@@ -316,7 +316,7 @@
       <div class="box"></div>
       <div class="lid"></div>
       <div class="bow"><i></i><i></i></div>
-      <div class="peek" style="--c:#d9944a" id="peekcat"><div class="bubble pb" id="peekbubble">hola, mamá</div></div>
+      <div class="peek" style="--c:#8f8276" id="peekcat"><div class="bubble pb" id="peekbubble">hola, mamá</div></div>
     </div>
     <div class="gift-hint">ábrelo</div>
   </div>
@@ -610,7 +610,7 @@ $("albumclose").onclick = ()=>$("album").classList.remove("show");
 
 /* ---------- Gatos ---------- */
 const MARKS = {
-  tabby: `<g opacity=".55" stroke="#7a4a1e" stroke-width="3" stroke-linecap="round" fill="none">
+  tabby: `<g opacity=".75" stroke="#3f342c" stroke-width="3" stroke-linecap="round" fill="none">
     <path d="M44 16 q8 -4 16 0 M47 22 q5 -3 10 0 M52 14 v6"/>
     <path d="M34 58 q6 6 0 14 M44 52 q6 8 0 18 M60 52 q-6 8 0 18 M70 58 q-6 6 0 14"/>
     <path d="M8 60 q6 2 8 8 M6 68 q6 0 9 5"/></g>
@@ -667,7 +667,7 @@ function catSay(which, txt, delay=0){ const cw=$("icat-"+which), b=cw.querySelec
   setTimeout(()=>{ b.textContent=txt; b.classList.add("show"); cat.classList.remove("purr"); void cat.offsetWidth; cat.classList.add("purr"); setTimeout(()=>b.classList.remove("show"), 2600); }, delay); }
 $("card").insertAdjacentHTML("afterbegin", '<div class="card-bear">'+bearHugSVG+'</div>');
 $("fin").insertAdjacentHTML("afterbegin", '<div class="fin-bear">'+bearHugSVG+'</div>');
-$("cats").innerHTML = `<div class="cw" style="--c:#d9944a"><div class="bubble"></div>${catSVG("a","tabby")}</div><div class="cw" style="--c:#2b2233"><div class="bubble"></div>${catSVG("b","tuxedo")}</div>`;
+$("cats").innerHTML = `<div class="cw" style="--c:#8f8276"><div class="bubble"></div>${catSVG("a","tabby")}</div><div class="cw" style="--c:#2b2233"><div class="bubble"></div>${catSVG("b","tuxedo")}</div>`;
 document.querySelectorAll("#cats .cw").forEach(cw=>{ const cat=cw.querySelector(".cat"), bub=cw.querySelector(".bubble"); let t;
   cw.addEventListener("click", ()=>{ cat.classList.remove("purr"); void cat.offsetWidth; cat.classList.add("purr"); purrSound();
     try{ navigator.vibrate && navigator.vibrate([30,30,30,30,60]) }catch(e){}

@@ -411,11 +411,16 @@ const CONFIG = {
   musica: "musica.mp3",            // archivo opcional en la raíz del proyecto; si no existe, el botón ♪ no aparece
   introLineas: [
     "hola, bombón.",
-    "soy Marco, tu osito. me manda el otro Marco, que le daba vergüenza.",
-    "dice que eres, sin ninguna duda, la mejor chica del mundo.",
-    "y que te mereces que cada día sea tan bonito como tú."
+    "soy Marco. tu osito.",
+    "sí, hablo. llevo meses callado en la cama escuchándolo todo.",
+    "todo.",
+    "y después de pensarlo mucho he llegado a una conclusión muy seria:",
+    "eres, sin ninguna duda, la mejor chica del mundo.",
+    "y te mereces que cada día sea tan bonito como tú.",
+    "así que me he puesto a preparar algo. con ayuda, que no tengo pulgares.",
+    "los gatos han supervisado. más o menos."
   ],
-  introFinal: "por eso te ha preparado veinticuatro cosas. una cada día, hasta navidad. están todas aquí dentro.",
+  introFinal: "veinticuatro cosas. una cada día, hasta navidad. están todas aquí dentro.",
   tarjeta: "Te he hecho un calendario de adviento.\nNada de chocolatinas: dentro hay cosas nuestras y cosas que pienso y casi nunca te digo.\nUna puerta cada día. Y no hagas trampas, que te conozco.",
   gatos: "Duki y Pixi dicen que ellos también",
   gatosFrases: ["miau", "esto lo ha hecho él, no nosotros", "¿y nuestra comida?", "ronroneo de aprobación", "la 24 es la buena", "déjanos dormir"],
@@ -677,7 +682,7 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
   function act1(){
     a1.classList.add("on"); a2.classList.remove("on"); $("days").classList.remove("on"); $("dayslabel").classList.remove("on"); $("cta1").classList.remove("on"); $("days").textContent="";
     const lines=[...CONFIG.introLineas]; let k=0;
-    function nextLine(){ if(k<lines.length){ const txt=lines[k++]; typeLine($("line"), txt, 55, ()=>{ t1=setTimeout(nextLine, k<lines.length? 1500 : 900); }); }
+    function nextLine(){ if(k<lines.length){ const txt=lines[k++]; typeLine($("line"), txt, 50, ()=>{ t1=setTimeout(nextLine, k<lines.length? (txt.length<8? 1100 : 1700) : 900); }); }
       else { if(CONFIG.desde){ const ms=today - new Date(CONFIG.desde+"T00:00:00"); const dias=Math.max(0,Math.floor(ms/86400000)); $("days").textContent=dias.toLocaleString("es-ES"); $("dayslabel").textContent="días queriéndote"; $("days").classList.add("on"); $("dayslabel").classList.add("on"); t1=setTimeout(()=>{ typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); }, 2200); }
              else { typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); } } }
     t1=setTimeout(nextLine, 600);

@@ -675,13 +675,15 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
   const intro=$("intro"), gift=$("gift"), card=$("card"), a1=$("act1"), a2=$("act2");
   const stars=$("stars"); const syms=["♥","♡","✿","★","♥"]; for(let i=0;i<40;i++){ const s=document.createElement("div"); s.className="st"; s.textContent=syms[i%syms.length]; s.style.left=Math.random()*100+"%"; s.style.top=Math.random()*100+"%"; s.style.setProperty("--d",(2+Math.random()*4)+"s"); s.style.setProperty("--s",(10+Math.random()*18)+"px"); s.style.animationDelay=(Math.random()*4)+"s"; stars.appendChild(s); }
   for(let i=0;i<3;i++){ const sh=document.createElement("div"); sh.className="shoot"; sh.style.left=(40+Math.random()*55)+"%"; sh.style.top=(5+Math.random()*40)+"%"; sh.style.setProperty("--dl",(i*2.3+Math.random())+"s"); stars.appendChild(sh); }
-  let seq=null, t1=null;
-  function clearSeq(){ clearInterval(seq); clearTimeout(t1); }
+  let seq=null, t1=null, typing=null;
+  function clearSeq(){ clearInterval(seq); clearTimeout(t1); typing=null; }
   function typeLine(el, txt, speed, done){ clearInterval(seq); el.innerHTML=""; const c=document.createElement("span"); c.className="caret"; el.appendChild(c); let i=0;
-    seq=setInterval(()=>{ if(i>=txt.length){ clearInterval(seq); done&&done(c); return; } c.insertAdjacentText("beforebegin", txt[i++]); }, speed); }
+    typing = ()=>{ clearInterval(seq); typing=null; el.textContent=txt; done&&done(null); };
+    seq=setInterval(()=>{ if(i>=txt.length){ clearInterval(seq); typing=null; done&&done(c); return; } c.insertAdjacentText("beforebegin", txt[i++]); }, speed); }
   function act1(){
     a1.classList.add("on"); a2.classList.remove("on"); $("days").classList.remove("on"); $("dayslabel").classList.remove("on"); $("cta1").classList.remove("on"); $("days").textContent="";
     const lines=[...CONFIG.introLineas]; let k=0;
+    window.__introNext = ()=>{ if(typing){ typing(); return; } clearTimeout(t1); nextLine(); };
     function nextLine(){ if(k<lines.length){ const txt=lines[k++]; typeLine($("line"), txt, 50, ()=>{ t1=setTimeout(nextLine, k<lines.length? (txt.length<8? 1100 : 1700) : 900); }); }
       else { if(CONFIG.desde){ const ms=today - new Date(CONFIG.desde+"T00:00:00"); const dias=Math.max(0,Math.floor(ms/86400000)); $("days").textContent=dias.toLocaleString("es-ES"); $("dayslabel").textContent="días queriéndote"; $("days").classList.add("on"); $("dayslabel").classList.add("on"); t1=setTimeout(()=>{ typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); }, 2200); }
              else { typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); } } }
@@ -692,7 +694,7 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
   function finish(){ clearSeq(); intro.classList.add("hide"); document.body.classList.remove("intro-on"); store("intro-vista","1"); }
   function hearts(){ const syms=["♥","♡","✦","❀","♥"]; for(let i=0;i<34;i++){ const s=document.createElement("span"); s.className="burst"; s.textContent=syms[i%syms.length];
       const a=Math.random()*Math.PI*2, r=90+Math.random()*220; s.style.setProperty("--x",Math.cos(a)*r+"px"); s.style.setProperty("--y",(Math.sin(a)*r-120)+"px"); s.style.setProperty("--r",(Math.random()*360-180)+"deg"); s.style.fontSize=(12+Math.random()*18)+"px"; s.style.color=i%3? "var(--rose)":"var(--gold-2)"; intro.appendChild(s); setTimeout(()=>s.remove(),1700);} }
-  a1.addEventListener("click", ()=>{ ac(); if($("cta1").classList.contains("on")) act2(); else { clearSeq(); $("line").textContent=CONFIG.introFinal; $("cta1").classList.add("on"); if(CONFIG.desde){ $("days").classList.add("on"); $("dayslabel").classList.add("on"); } } });
+  a1.addEventListener("click", ()=>{ ac(); if($("cta1").classList.contains("on")) act2(); else if(window.__introNext) window.__introNext(); });
   let opening=false;
   gift.addEventListener("click", ()=>{ if(opening) return; opening=true; ac(); gift.classList.add("shake");
     setTimeout(()=>{ gift.classList.remove("shake"); gift.classList.add("opened"); hearts(); sparkleSound(); window.music && window.music.start();

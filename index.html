@@ -731,7 +731,7 @@ const hearts=$("hearts"); for(let i=0;i<14;i++){ const h=document.createElement(
 function tilt(x,y){ if(reduce) return; bokeh.style.transform=`translate(${x*18}px,${y*18}px)`; }
 addEventListener("pointermove", e=>{ if(matchMedia("(hover:hover)").matches) tilt((e.clientX/innerWidth-.5), (e.clientY/innerHeight-.5)); }, {passive:true});
 function enableOrientation(){ addEventListener("deviceorientation", e=>{ if(e.gamma==null) return; tilt(Math.max(-1,Math.min(1,e.gamma/30)), Math.max(-1,Math.min(1,(e.beta-45)/30))); }, {passive:true}); }
-if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){ document.addEventListener("click", function once(){ DeviceOrientationEvent.requestPermission().then(s=>{ if(s==="granted") enableOrientation(); }).catch(()=>{}); document.removeEventListener("click", once); }); } else enableOrientation();
+if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission!=="function") enableOrientation(); // en iOS no se pide permiso (evita el diálogo)
 // nieve
 const cv=$("snow"), ctx=cv.getContext("2d"); let W,H,flakes=[];
 function resize(){ W=cv.width=innerWidth; H=cv.height=innerHeight; const n=Math.min(110,Math.floor(W/11)); flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,s:.25+Math.random()*.8,w:Math.random()*Math.PI*2})) }

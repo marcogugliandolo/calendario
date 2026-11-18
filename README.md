@@ -2,9 +2,14 @@
 
 - Fotos: `fotos/01.jpg` … `fotos/24.jpg` (cuadradas quedan mejor; se recortan al centro).
 - Dedicatorias y firma: bloque `CONFIG` al principio del `<script>` en `index.html`.
-- Modo prueba (todo desbloqueado): abre la web con `#preview` al final de la URL.
 - Deploy: `docker compose up -d --build` → puerto 8090.
 - Música opcional: pon un `musica.mp3` en la raíz y aparecerá el botón ♪ (arranca al abrir el regalo).
 - `CONFIG.desde` (p. ej. `"2021-06-12"`): si lo rellenas, la intro cuenta los días que lleváis juntos.
 - Doble toque en el botón 🎁 vuelve a mostrar el final del día 24 (una vez abierto).
 - Sorpresas que no son imagen: `CONFIG.especiales` (vídeo en `videos/NN.mp4`, "vale por…" o texto). Ver ejemplos comentados en el propio bloque.
+
+## Bloqueo por fecha (a prueba de cambiar la hora del móvil)
+- La fecha la da el servidor (`/hoy`, zona Europe/Madrid). Cambiar la fecha del móvil no abre nada.
+- `fotos/NN.*`, `dias/NN.json` y `videos/NN.*` devuelven 403 hasta el día NN de diciembre (lo hace nginx).
+- Textos de cada día: `dias/NN.json` → `{"texto": "...", "especial": {...}}`. La carta final va en `dias/24.json` → `"carta"`.
+- Modo prueba: pon `PREVIEW_KEY` en el stack y entra una vez con `/?clave=TU_CLAVE`. Para salir: `/?clave=`.

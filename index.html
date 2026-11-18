@@ -410,12 +410,12 @@ const CONFIG = {
   anio: 2026,
   carpetaFotos: "fotos/",
   destacados: [1, 12, 24],
-  // Sorpresas que no son una imagen. Ejemplos (borra o cambia):
-  //   7:  { tipo: "video", src: "videos/07.mp4" },                // vídeo en vez de imagen (pon el archivo en videos/)
-  //   9:  { tipo: "vale",  titulo: "Vale por", texto: "una cena donde tú elijas", nota: "sin fecha de caducidad" },
-  //   15: { tipo: "texto", titulo: "hoy no hay imagen", texto: "hoy la sorpresa te la doy en persona a las 20:00" },
-  especiales: {
-  },
+  // El contenido de cada día (dedicatoria, sorpresa especial y la carta del 24) NO está aquí:
+  // va en dias/NN.json y fotos/NN.jpg, y el servidor no lo entrega hasta que llega ese día.
+  // Sorpresa que no es imagen, dentro de dias/NN.json:
+  //   "especial": { "tipo": "video", "src": "videos/07.mp4" }
+  //   "especial": { "tipo": "vale", "titulo": "Vale por", "texto": "una cena donde tú elijas", "nota": "sin fecha de caducidad" }
+  //   "especial": { "tipo": "texto", "titulo": "hoy no hay imagen", "texto": "la sorpresa te la doy en persona" }
   desde: "",                       // fecha en que empezasteis, p. ej. "2021-06-12". Si la pones, la intro cuenta los días juntos. Vacío = no lo muestra.
   musica: "musica.mp3",            // archivo opcional en la raíz del proyecto; si no existe, el botón ♪ no aparece
   introLineas: [
@@ -441,38 +441,15 @@ const CONFIG = {
   gatos: "Duki y Pixi dicen que ellos también",
   gatosFrases: ["miau", "esto lo ha hecho él, no nosotros", "¿y nuestra comida?", "ronroneo de aprobación", "la 24 es la buena", "déjanos dormir"],
   final: "Ya está. Veinticuatro días. Y lo que te rondaré.",
-  carta: "No sé muy bien cómo empezar esto, así que empiezo por lo fácil: te quiero.\n\nLlevo veinticuatro días repasando recuerdos y me he dado cuenta de una cosa: en casi todos estoy haciendo el tonto y tú estás guapísima. Y aun así sales conmigo. No lo entiendo, pero no pienso preguntar por si acaso.\n\nGracias por los viajes, por las mañanas de no hacer nada, por reírte de mis chistes malos aunque sea por pena, y por aguantarme cuando me pongo pesado con los servidores.\n\nEl año que viene quiero más días así. Más sitios. Más de todo. Contigo.\n\nFeliz Navidad, bombón.",
   firma: "Marco (el de la gorra)",
-  dedicatorias: {
-    1:  "Empiezo por Canarias porque fue el viaje en el que más me reí. Tú con las gafas de sol dentro del túnel. Yo sudando como un pollo. Perfecto.",
-    2:  "Esta calle la cruzamos tres veces porque no encontrábamos la panadería. Mereció la pena, sobre todo por ti ahí plantada con esas bolsas.",
-    3:  "Te hice esta sin que te dieras cuenta. Estabas mirando el mar y yo pensé: menuda suerte tengo.",
-    4:  "Las mañanas en las que no hacemos nada son mis favoritas. Pelo revuelto, gafas de sol en la cama y cero planes.",
-    5:  "Mira qué cara de tonto se me queda cuando estás al lado. Pues así ando por la vida.",
-    6:  "Tirados en el suelo, en blanco y negro porque la luz era horrible. Y aun así es de mis fotos preferidas.",
-    7:  "Tú posando bien y yo haciendo el ganso. Resumen de nuestra relación en una foto.",
-    8:  "Esa ruta en la que dijiste que era 'un paseo'. Casi me muero subiendo, pero las vistas (y tú) lo compensaron.",
-    9:  "Recién llegados al apartamento y ya haciendo el tonto delante del espejo. Me encanta que no sepamos estar serios ni un minuto.",
-    10: "Fuimos a ver al David de Miguel Ángel y acabé mirándote más a ti. Lo siento por él, lleva ahí 500 años.",
-    11: "Milán. Tú elegantísima en la Galería y yo con los pantalones cortos. Alguien tiene estilo en esta pareja y no soy yo.",
-    12: "Mitad del calendario. Los Lego de Riazor eres tú con sandalias y yo con el pelo imposible. Si lo hacen en Lego es que va en serio.",
-    13: "Un beso con viento en la cara y el mar abajo. Me da igual dónde sea: si estás tú, repito.",
-    14: "Solo tú, entre flores, con la sonrisa esa que pones cuando sabes que te estoy haciendo una foto. Me tienes loco.",
-    15: "Atardecer, hotel detrás y nosotros a lo nuestro. La gente pasaba y nos daba exactamente igual.",
-    16: "Un beso en la mejilla y tú aguantándote la risa. Esta foto huele a verano y a crema solar.",
-    17: "Cena de las buenas. Tú guapa, yo con cara de haber comido demasiado. Lo normal.",
-    18: "La sala de las luces infinitas. Había mil reflejos de nosotros y en todos te estaba mirando.",
-    19: "Bilbao, frío, y yo con la cara de sueño de siempre. Tú en cambio sales perfecta. Ya ni me sorprende.",
-    20: "Las rosas te las llevé sin motivo. Y esa carita que pusiste es el motivo para seguir llevándotelas.",
-    21: "De boda, los dos arregladísimos… y a los dos segundos sacando la lengua. No tenemos arreglo y me encanta.",
-    22: "Esta foto la miro mucho. Tú de granate, yo de traje, un beso en una puerta de piedra. Un día nos tocará a nosotros, ya lo sabes.",
-    23: "Mira qué cosa. Esos rizos y esa mirada ya eran tuyos antes de conocerme. Me habría enamorado igual, a cualquier edad.",
-    24: "La 24 es esta porque es la que tengo de fondo en el móvil. Un beso debajo de los árboles, los dos elegantes, sin cara de tontos por una vez. Feliz Navidad, bombón. Te quiero muchísimo."
-  }
 };
 /* ========================================================= */
 
-const PREVIEW = location.hash === "#preview";
+let PREVIEW = false;   // lo decide el servidor (cookie "clave"), nunca el navegador
+// ?clave=XXXX en la URL guarda la clave de prueba en una cookie; ?clave= (vacío) la borra
+(function(){ const p=new URLSearchParams(location.search); if(!p.has("clave")) return; const k=p.get("clave");
+  document.cookie = k ? `clave=${encodeURIComponent(k)}; path=/; max-age=31536000; SameSite=Lax` : "clave=; path=/; max-age=0; SameSite=Lax";
+  history.replaceState(null,"",location.pathname+location.hash); })();
 const ORN = ["dic","","","","","","","","","","","mitad","","","","","","","","","","","casi","☆"];
 const DOODLES = [
   '<svg class="doodle" viewBox="0 0 24 24"><path d="M12 20 C 4 14, 2 8, 6 5 C 9 3, 12 6, 12 8 C 12 6, 15 3, 18 5 C 22 8, 20 14, 12 20Z"/></svg>',
@@ -486,11 +463,22 @@ const $ = id => document.getElementById(id);
 function store(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
 function read(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
 function del(k){ try{ localStorage.removeItem(k) }catch(e){} }
-const today = new Date(); today.setHours(0,0,0,0);
-const unlockDate = d => new Date(CONFIG.anio, 11, d);
-const isUnlocked = d => PREVIEW || today >= unlockDate(d);
-const isToday = d => today.getTime() === unlockDate(d).getTime();
 const pad = n => String(n).padStart(2,"0");
+// Hora oficial = la del servidor (Europe/Madrid). Cambiar la fecha del móvil no sirve de nada.
+let SRV = null, clockOffset = 0;
+function setServerTime(iso){ SRV = { y:+iso.slice(0,4), m:+iso.slice(5,7), d:+iso.slice(8,10), tz: iso.slice(19) || "+01:00" }; clockOffset = Date.parse(iso) - Date.now(); }
+const nowMs = () => Date.now() + clockOffset;
+const srvDayUTC = () => Date.UTC(SRV.y, SRV.m-1, SRV.d);
+const dayIndex = () => SRV.y > CONFIG.anio ? 99 : (SRV.y===CONFIG.anio && SRV.m===12 ? SRV.d : 0);
+const unlockInstant = d => Date.parse(`${CONFIG.anio}-12-${pad(d)}T00:00:00${SRV.tz}`);
+const daysUntil = d => Math.round((Date.UTC(CONFIG.anio,11,d) - srvDayUTC())/86400000);
+const isUnlocked = d => PREVIEW || dayIndex() >= d;
+const isToday = d => !PREVIEW && dayIndex() === d;
+// Contenido de cada día, pedido al servidor (403 si aún no toca)
+const DIA = {};
+function loadDia(d){ if(DIA[d]) return Promise.resolve(DIA[d]);
+  return fetch(`dias/${pad(d)}.json`, {cache:"no-store"}).then(r=>r.ok? r.json() : {}).catch(()=>({})).then(j=>(DIA[d]=j||{})); }
+const especial = d => (DIA[d]||{}).especial;
 const fotoSrc = d => CONFIG.carpetaFotos + pad(d) + ".jpg";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 $("catnames").textContent = CONFIG.gatos; $("cardtext").textContent = CONFIG.tarjeta; $("fintext").textContent = CONFIG.final;
@@ -518,18 +506,20 @@ function purrSound(){ const c=ac(); if(!c) return; const t=c.currentTime; const 
 })();
 
 /* ---------- Cuenta atrás y siguiente puerta ---------- */
-(function(){ const xmas = new Date(CONFIG.anio, 11, 25); const diff = Math.ceil((xmas - today)/86400000);
+function buildHeader(){
+(function(){ const diff = Math.round((Date.UTC(CONFIG.anio,11,25) - srvDayUTC())/86400000);
   if(diff > 1){ $("cnum").textContent = diff; $("ctxt").textContent = "días para Navidad"; }
   else if(diff === 1){ $("cnum").textContent = "1"; $("ctxt").textContent = "día para Navidad"; }
   else { $("cnum").textContent = "♡"; $("ctxt").textContent = "Feliz Navidad"; } })();
 (function(){ const el=$("nextdoor");
-  function tick(){ const now=new Date(); let nxt=null; for(let d=1;d<=24;d++){ if(now < unlockDate(d)){ nxt=d; break; } }
+  function tick(){ const now=nowMs(); let nxt=null; for(let d=1;d<=24;d++){ if(now < unlockInstant(d)){ nxt=d; break; } }
     if(!nxt){ el.innerHTML = "Ya puedes abrir <b>todas</b> las puertas ♡"; return; }
-    const ms=unlockDate(nxt)-now, h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000);
-    if(nxt===1 && today < unlockDate(1)){ const dd=Math.ceil(ms/86400000); el.innerHTML = `La primera puerta se abre en <b>${dd} día${dd===1?"":"s"}</b>`; }
+    const ms=unlockInstant(nxt)-now, h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000);
+    if(nxt===1){ const dd=daysUntil(1); el.innerHTML = `La primera puerta se abre en <b>${dd} día${dd===1?"":"s"}</b>`; }
     else if(h>=24){ el.innerHTML = `La puerta <b>${nxt}</b> se abre mañana`; }
     else { const pend = isUnlocked(nxt-1) && !read("abierto-"+(nxt-1)); el.innerHTML = `La puerta <b>${nxt}</b> se abre en <b>${h} h ${pad(m)} min</b>` + (pend ? " · aún tienes una por abrir ♡" : ""); } }
   tick(); setInterval(tick, 30000); })();
+}
 
 /* ---------- Progreso ---------- */
 function updateProgress(){ const n=document.querySelectorAll(".door.open").length; const p=n/24*100;
@@ -537,13 +527,14 @@ function updateProgress(){ const n=document.querySelectorAll(".door.open").lengt
   $("pbar").style.width=p+"%"; $("pheart").style.left=Math.max(2,p)+"%"; }
 
 /* ---------- Puertas ---------- */
-function mediaEl(d, big){ const sp = CONFIG.especiales[d];
+function mediaEl(d, big){ const sp = especial(d);
   if(sp && sp.tipo==="video"){ const v=document.createElement("video"); v.src=sp.src; v.playsInline=true; v.muted=!big; v.loop=!big; v.autoplay=true; v.controls=!!big; v.className="vid"; v.poster=fotoSrc(d); return v; }
   if(sp && (sp.tipo==="vale" || sp.tipo==="texto")){ const c=document.createElement("div"); c.className="ph vale"; c.innerHTML=`<div class="vt">${sp.titulo||""}</div><div class="vx">${sp.texto||""}</div>`+(sp.nota?`<div class="vn">${sp.nota}</div>`:""); return c; }
   const img = new Image(); img.src = fotoSrc(d); img.alt = "Día "+d; img.loading="lazy";
   img.onerror = () => { const ph = document.createElement("div"); ph.className="ph"; ph.textContent="Día "+d; img.replaceWith(ph) }; return img; }
 function fillBack(el,d){ const b=el.querySelector(".back"); b.innerHTML=""; b.appendChild(mediaEl(d)); b.insertAdjacentHTML("beforeend",`<span class="badge">${d}</span>` + (read("like-"+d)?'<span class="liked">♥</span>':"")); }
-const grid = $("grid");
+function buildGrid(){
+const grid = $("grid"); grid.innerHTML = "";
 for(let d=1; d<=24; d++){
   const el = document.createElement("div"); el.className = "door"; el.style.setProperty("--i", d); el.dataset.day = d;
   if(CONFIG.destacados.includes(d)) el.classList.add("big");
@@ -554,6 +545,7 @@ for(let d=1; d<=24; d++){
   el.addEventListener("click", ()=>openDay(d, el)); grid.appendChild(el);
 }
 updateProgress();
+}
 const toast = $("toast"); let tt;
 function showToast(msg){ toast.textContent=msg; toast.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>toast.classList.remove("show"),2300) }
 function sparks(el){ const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
@@ -561,9 +553,10 @@ function sparks(el){ const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy
     const a=Math.random()*Math.PI*2, d=50+Math.random()*110; s.style.setProperty("--x",Math.cos(a)*d+"px"); s.style.setProperty("--y",Math.sin(a)*d+"px");
     s.style.background = i%3? "var(--gold-2)":"var(--rose)"; document.body.appendChild(s); setTimeout(()=>s.remove(),1000); } }
 function openDay(d, el){
-  if(!isUnlocked(d)){ const diff = Math.ceil((unlockDate(d)-today)/86400000);
+  if(!isUnlocked(d)){ const diff = daysUntil(d);
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
+  if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -578,7 +571,7 @@ function typeText(el, txt, speed=34, done){ clearInterval(typer); el.innerHTML="
   let i=0; typer=setInterval(()=>{ if(i>=txt.length){ clearInterval(typer); caret.remove(); done&&done(); return; } caret.insertAdjacentText("beforebegin", txt[i++]); }, speed); return ()=>{clearInterval(typer); el.textContent=txt; done&&done();} }
 function showModal(d, fresh){
   current=d; const pic=$("pic"); [...pic.querySelectorAll("img,video,.ph")].forEach(e=>e.remove()); pic.classList.remove("dev"); pic.insertBefore(mediaEl(d, true), pic.firstChild);
-  $("mday").textContent = d + " de diciembre"; const txt = CONFIG.dedicatorias[d] || "";
+  $("mday").textContent = d + " de diciembre"; const txt = (DIA[d]||{}).texto || "";
   $("like").classList.toggle("on", !!read("like-"+d));
   $("replybox").value = read("nota-"+d) || ""; $("savednote").style.opacity=0;
   modal.classList.add("show"); requestAnimationFrame(()=>requestAnimationFrame(()=>pic.classList.add("dev")));
@@ -596,7 +589,7 @@ modal.addEventListener("touchend", e=>{ if(sx===null) return; const dx=e.changed
 function setLike(d, on){ if(on) store("like-"+d,"1"); else del("like-"+d); $("like").classList.toggle("on",on); const door=document.querySelector(`.door[data-day="${d}"]`); if(door&&door.classList.contains("open")) fillBack(door,d); }
 $("like").onclick = ()=>{ const on=!read("like-"+current); setLike(current,on); if(on){ $("bigheart").classList.remove("go"); void $("bigheart").offsetWidth; $("bigheart").classList.add("go"); sparkleSound(); } };
 let lastTap=0; $("pic").addEventListener("click", e=>{ const now=Date.now(); if(now-lastTap<320){ lastTap=0; setLike(current,true); $("bigheart").classList.remove("go"); void $("bigheart").offsetWidth; $("bigheart").classList.add("go"); sparkleSound(); try{navigator.vibrate&&navigator.vibrate(20)}catch(x){} }
-  else { lastTap=now; setTimeout(()=>{ if(lastTap===now){ const im=$("pic").querySelector("img"); if(im && !CONFIG.especiales[current]){ $("zoomimg").src=im.src; $("zoom").classList.add("show"); } } },330); } });
+  else { lastTap=now; setTimeout(()=>{ if(lastTap===now){ const im=$("pic").querySelector("img"); if(im && !especial(current)){ $("zoomimg").src=im.src; $("zoom").classList.add("show"); } } },330); } });
 $("zoom").onclick = ()=>$("zoom").classList.remove("show");
 // nota
 let noteT; $("replybox").addEventListener("input", e=>{ clearTimeout(noteT); noteT=setTimeout(()=>{ const v=e.target.value.trim(); if(v) store("nota-"+current,v); else del("nota-"+current); $("savednote").style.opacity=1; setTimeout(()=>$("savednote").style.opacity=0,1200); },500); });
@@ -605,7 +598,7 @@ let noteT; $("replybox").addEventListener("input", e=>{ clearTimeout(noteT); not
 $("albumbtn").onclick = ()=>{ const sh=$("shelf"); sh.innerHTML=""; const list=openedDays();
   if(!list.length){ sh.innerHTML='<div class="empty">Todavía no hay recuerdos abiertos.<br>Vuelve cuando abras la primera puerta ♡</div>'; }
   list.forEach(d=>{ const m=document.createElement("div"); m.className="mini"; m.style.setProperty("--r",(Math.random()*4-2)+"deg");
-    const note=read("nota-"+d); m.innerHTML=`<div class="d">${d} de diciembre ${read("like-"+d)?"♥":""}</div><div class="t">${CONFIG.dedicatorias[d]||""}</div>`+(note?`<div class="n">Tú: ${note.replace(/</g,"&lt;")}</div>`:"");
+    const note=read("nota-"+d); m.innerHTML=`<div class="d">${d} de diciembre ${read("like-"+d)?"♥":""}</div><div class="t">${((DIA[d]||{}).texto||"").replace(/</g,"&lt;")}</div>`+(note?`<div class="n">Tú: ${note.replace(/</g,"&lt;")}</div>`:"");
     m.insertBefore(mediaEl(d), m.firstChild); m.onclick=()=>{ $("album").classList.remove("show"); showModal(d); }; sh.appendChild(m); });
   $("album").classList.add("show"); };
 $("albumclose").onclick = ()=>$("album").classList.remove("show");
@@ -682,12 +675,12 @@ function fireworks(){ const cols=["#f3d79a","#e8a9b8","#fff6ef","#e3b96a"];
     for(let i=0;i<26;i++){ const p=document.createElement("span"); p.className="fw"; p.style.left=cx+"vw"; p.style.top=cy+"vh"; p.style.background=cols[i%4];
       const a=i/26*Math.PI*2, r=60+Math.random()*120; p.style.setProperty("--x",Math.cos(a)*r+"px"); p.style.setProperty("--y",Math.sin(a)*r+"px"); finale.appendChild(p); setTimeout(()=>p.remove(),1500);} }, b*500+Math.random()*300); }
 function showFinale(){ finale.querySelectorAll(".rain").forEach(e=>e.remove()); $("letter").classList.remove("show"); $("fin").style.opacity=1;
-  for(let d=1; d<=24; d++){ if(CONFIG.especiales[d] && CONFIG.especiales[d].tipo!=="video") continue; const im=new Image(); im.src=fotoSrc(d); im.className="rain"; im.style.left=(Math.random()*88)+"vw"; im.style.setProperty("--d",(7+Math.random()*6)+"s"); im.style.setProperty("--dl",(d*0.45)+"s"); im.style.setProperty("--r",(Math.random()*30-15)+"deg"); im.onerror=()=>im.remove(); finale.appendChild(im); }
+  for(let d=1; d<=24; d++){ if(especial(d) && especial(d).tipo!=="video") continue; const im=new Image(); im.src=fotoSrc(d); im.className="rain"; im.style.left=(Math.random()*88)+"vw"; im.style.setProperty("--d",(7+Math.random()*6)+"s"); im.style.setProperty("--dl",(d*0.45)+"s"); im.style.setProperty("--r",(Math.random()*30-15)+"deg"); im.onerror=()=>im.remove(); finale.appendChild(im); }
   finale.classList.add("show"); fireworks(); setTimeout(fireworks,3000); setTimeout(fireworks,6500); store("final-visto","1"); }
-$("readletter").onclick = ()=>{ $("fin").style.opacity=0; $("letter").classList.add("show"); $("lettersig").classList.remove("on"); $("lettersig").textContent=CONFIG.firma;
-  const skip = typeText($("letterbody"), CONFIG.carta, 28, ()=>$("lettersig").classList.add("on")); $("letterbody").onclick = skip; };
+$("readletter").onclick = async ()=>{ await loadDia(24); $("fin").style.opacity=0; $("letter").classList.add("show"); $("lettersig").classList.remove("on"); $("lettersig").textContent=CONFIG.firma;
+  const skip = typeText($("letterbody"), (DIA[24]||{}).carta || "", 28, ()=>$("lettersig").classList.add("on")); $("letterbody").onclick = skip; };
 $("finclose").onclick = ()=>finale.classList.remove("show");
-$("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinale(); } });
+$("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24") && isUnlocked(24)){ showFinale(); } });
 
 /* ---------- Intro en tres actos ---------- */
 (function(){
@@ -706,7 +699,7 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
     function nextLine(){ if(k<lines.length){ const idx=k, txt=lines[k++]; const g=(CONFIG.introGatos||{})[idx];
         typeLine($("line"), txt, 50, ()=>{ let extra=0; if(g){ if(g.a) catSay("a", g.a, 350); if(g.b) catSay("b", g.b, g.a? 1300 : 350); extra = g.b? 2200 : 1200; }
           t1=setTimeout(nextLine, (k<lines.length? (txt.length<8? 1100 : 1700) : 900) + extra); }); }
-      else { if(CONFIG.desde){ const ms=today - new Date(CONFIG.desde+"T00:00:00"); const dias=Math.max(0,Math.floor(ms/86400000)); $("days").textContent=dias.toLocaleString("es-ES"); $("dayslabel").textContent="días queriéndote"; $("days").classList.add("on"); $("dayslabel").classList.add("on"); t1=setTimeout(()=>{ typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); }, 2200); }
+      else { if(CONFIG.desde){ const ms=srvDayUTC() - Date.parse(CONFIG.desde+"T00:00:00Z"); const dias=Math.max(0,Math.floor(ms/86400000)); $("days").textContent=dias.toLocaleString("es-ES"); $("dayslabel").textContent="días queriéndote"; $("days").classList.add("on"); $("dayslabel").classList.add("on"); t1=setTimeout(()=>{ typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); }, 2200); }
              else { typeLine($("line"), CONFIG.introFinal, 55, ()=>$("cta1").classList.add("on")); } } }
     t1=setTimeout(nextLine, 600);
   }
@@ -724,7 +717,21 @@ $("replay").addEventListener("dblclick", ()=>{ if(read("abierto-24")){ showFinal
   $("go").addEventListener("click", finish);
   $("skip").addEventListener("click", e=>{ e.stopPropagation(); finish(); });
   $("replay").addEventListener("click", ()=>{ start(); window.scrollTo({top:0}); });
-  if(read("intro-vista") && !PREVIEW) finish(); else start();
+  window.introBoot = ()=>{ if(read("intro-vista") && !PREVIEW) finish(); else start(); };
+})();
+
+/* ---------- Arranque: primero la hora del servidor ---------- */
+(async function boot(){
+  try{
+    const r = await fetch("hoy", {cache:"no-store"}); if(!r.ok) throw 0;
+    const [iso, pv] = (await r.text()).trim().split(/\s+/); setServerTime(iso); PREVIEW = pv==="1";
+  }catch(e){
+    // sin servidor no hay fecha fiable: se trata como si aún no fuera diciembre
+    setServerTime(`${CONFIG.anio}-11-01T00:00:00+01:00`); clockOffset = 0;
+  }
+  const abiertos=[]; for(let d=1; d<=24; d++) if(isUnlocked(d)) abiertos.push(d);
+  await Promise.all(abiertos.map(loadDia));
+  buildHeader(); buildGrid(); introBoot();
 })();
 
 /* ---------- Ambiente ---------- */

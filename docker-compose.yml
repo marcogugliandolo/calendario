@@ -1,7 +1,25 @@
+# Stack para Portainer (Web editor). Clona el repo al arrancar: para actualizar, Restart del contenedor.
 services:
-  adviento:
-    build: .
-    container_name: adviento
-    restart: unless-stopped
+  calendario:
+    image: nginx:alpine
+    container_name: calendario
     ports:
       - "8090:80"
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+      - PREVIEW_KEY=cambia-esta-clave     # mín. 8 caracteres (letras, números, - o _)
+      - GIT_TOKEN=                        # solo si el repo es privado (token de GitHub de solo lectura)
+    command: >
+      /bin/sh -c "
+      echo '--- INICIANDO DESPLIEGUE ---' &&
+      apk add --no-cache git tzdata &&
+      cd /tmp && rm -rf src &&
+      git clone --depth 1 https://$${GIT_TOKEN:+x-access-token:$${GIT_TOKEN}@}github.com/marcogugliandolo/calendario.git src &&
+      envsubst '$$PREVIEW_KEY' < /tmp/src/nginx.conf.template > /etc/nginx/conf.d/default.conf &&
+      rm -rf /usr/share/nginx/html/* &&
+      cp -r /tmp/src/. /usr/share/nginx/html/ &&
+      cd /usr/share/nginx/html && rm -rf .git .dockerignore Dockerfile docker-compose.yml README.md nginx.conf.template &&
+      echo '--- LISTO ---' &&
+      nginx -g 'daemon off;'
+      "

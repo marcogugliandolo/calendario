@@ -1,0 +1,88 @@
+# ------------------------------------------------------------------
+# Calendario de adviento
+# La fecha la decide ESTE servidor (TZ=Europe/Madrid), no el móvil.
+# fotos/NN.*, dias/NN.json y videos/NN.* devuelven 403 hasta el día NN de diciembre.
+# Clave de prueba: variable de entorno PREVIEW_KEY (mín. 8 caracteres).
+#   Entrar una vez con  https://calendario.../?clave=TU_CLAVE  para verlo todo.
+#   ?clave=  (vacío) la borra.
+# ------------------------------------------------------------------
+
+# Hasta qué día de diciembre está abierto (00 = ninguno)
+map $time_iso8601 $adv_hasta {
+    default                                   00;
+    "~^2026-12-(0[1-9]|1[0-9]|2[0-4])T"       $1;
+    "~^2026-12-(2[5-9]|3[01])T"               24;
+    "~^(202[7-9]|20[3-9][0-9])-"              24;
+}
+
+# Día que se está pidiendo (vacío si no es contenido de un día)
+map $uri $adv_dia {
+    default                                   "";
+    "~^/(?:fotos|dias|videos)/(\d\d)"         $1;
+}
+
+# ¿Ese día ya está abierto?
+map "$adv_hasta:$adv_dia" $adv_abierto {
+    default 0;
+    "~^01:(01)$" 1;
+    "~^02:(01|02)$" 1;
+    "~^03:(01|02|03)$" 1;
+    "~^04:(01|02|03|04)$" 1;
+    "~^05:(01|02|03|04|05)$" 1;
+    "~^06:(01|02|03|04|05|06)$" 1;
+    "~^07:(01|02|03|04|05|06|07)$" 1;
+    "~^08:(01|02|03|04|05|06|07|08)$" 1;
+    "~^09:(01|02|03|04|05|06|07|08|09)$" 1;
+    "~^10:(01|02|03|04|05|06|07|08|09|10)$" 1;
+    "~^11:(01|02|03|04|05|06|07|08|09|10|11)$" 1;
+    "~^12:(01|02|03|04|05|06|07|08|09|10|11|12)$" 1;
+    "~^13:(01|02|03|04|05|06|07|08|09|10|11|12|13)$" 1;
+    "~^14:(01|02|03|04|05|06|07|08|09|10|11|12|13|14)$" 1;
+    "~^15:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15)$" 1;
+    "~^16:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16)$" 1;
+    "~^17:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17)$" 1;
+    "~^18:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18)$" 1;
+    "~^19:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19)$" 1;
+    "~^20:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20)$" 1;
+    "~^21:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21)$" 1;
+    "~^22:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22)$" 1;
+    "~^23:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23)$" 1;
+    "~^24:(01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24)$" 1;
+}
+
+# ¿Trae la clave de prueba correcta? (cookie "clave" == PREVIEW_KEY, mín. 8 caracteres)
+map "$cookie_clave|${PREVIEW_KEY}" $adv_preview {
+    default 0;
+    "~^([A-Za-z0-9_-]{8,})\|\1$" 1;
+}
+
+map "$adv_abierto$adv_preview" $adv_bloqueado {
+    default 1;
+    "~1" 0;
+}
+
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+
+    location / { try_files $uri $uri/ =404; add_header Cache-Control "no-cache"; }
+
+    # Hora oficial + si es modo prueba
+    location = /hoy {
+        default_type text/plain;
+        add_header Cache-Control "no-store";
+        return 200 "$time_iso8601 $adv_preview\n";
+    }
+
+    # Contenido de cada día: solo cuando toca
+    location ~ ^/(fotos|dias|videos)/ {
+        if ($adv_bloqueado) { return 403; }
+        add_header Cache-Control "private, no-store";
+        try_files $uri =404;
+    }
+
+    # Nada de ficheros del repo
+    location ~ (^/\.|\.md$|Dockerfile|docker-compose|\.template$) { return 404; }
+}

@@ -1,3 +1,7 @@
 {
-  "texto": "Te hice esta sin que te dieras cuenta. Estabas mirando el mar y yo pensé: menuda suerte tengo."
+  "texto": "Te hice esta sin que te dieras cuenta. Estabas mirando el mar y yo pensé: menuda suerte tengo.",
+  "vale": {
+    "texto": "un paseo por la playa al atardecer. la manta la llevo yo",
+    "nota": "aunque haga frío"
+  }
 }

@@ -1,3 +1,7 @@
 {
-  "texto": "Cena de las buenas. Tú guapa, yo con cara de haber comido demasiado. Lo normal."
+  "texto": "Cena de las buenas. Tú guapa, yo con cara de haber comido demasiado. Lo normal.",
+  "vale": {
+    "texto": "tu comida favorita a domicilio y peli, el día que llegues cansada",
+    "nota": "úsalo en un día malo"
+  }
 }

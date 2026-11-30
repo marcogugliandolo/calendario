@@ -297,6 +297,36 @@
   .fw{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:fw 1.4s ease-out forwards;--x:0;--y:0}
   @keyframes fw{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 
+  /* ---------- Vales ---------- */
+  .ticket{position:relative;display:flex;margin:16px 2px 4px;background:linear-gradient(135deg,#fff3f6,#ffe1e9);border-radius:10px;
+    box-shadow:0 6px 16px rgba(201,58,88,.18);color:var(--ink);
+    -webkit-mask:radial-gradient(circle at 0 50%,transparent 11px,#000 11.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#000 11.5px) right/51% 100% no-repeat;
+            mask:radial-gradient(circle at 0 50%,transparent 11px,#000 11.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#000 11.5px) right/51% 100% no-repeat}
+  .ticket.pop{animation:tkpop .8s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes tkpop{from{transform:translateY(18px) scale(.88) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+  .tk-l{flex:1;padding:12px 12px 12px 20px;border-right:2px dashed rgba(215,38,61,.45);min-width:0}
+  .tk-k{font-family:'Nunito',sans-serif;font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--red);font-weight:700}
+  .tk-t{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.08;font-weight:600;margin:3px 0 4px}
+  .tk-n{font-family:'Nunito',sans-serif;font-size:.74rem;color:#9a4a6a}
+  .tk-r{width:94px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 14px 10px 8px}
+  .tk-num{font-family:'Caveat',cursive;color:var(--red);font-size:1.15rem;line-height:1}
+  .tk-btn{font-family:'Caveat',cursive;font-size:1.15rem;background:var(--red);color:#fff;border:0;border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+  .tk-btn.sure{background:var(--ink)}
+  .tk-stamp{position:absolute;left:42%;top:50%;transform:translate(-50%,-50%) rotate(-12deg) scale(2.2);opacity:0;border:3px solid var(--red);color:var(--red);
+    font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;letter-spacing:.22em;text-transform:uppercase;padding:3px 12px;border-radius:6px;pointer-events:none;
+    transition:transform .45s cubic-bezier(.2,.9,.3,1.5),opacity .3s;background:rgba(255,255,255,.35);white-space:nowrap}
+  .ticket.used .tk-stamp{opacity:.9;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+  .ticket.used .tk-k,.ticket.used .tk-t{opacity:.4}
+  .ticket.used .tk-btn{display:none}
+  .tk-when{font-family:'Caveat',cursive;font-size:.95rem;color:#9a4a6a;text-align:center;line-height:1.1}
+  .tk-badge{position:absolute;right:6px;top:6px;background:var(--red);color:#fff;font-family:'Caveat',cursive;font-size:.85rem;line-height:1;padding:3px 7px;border-radius:4px;transform:rotate(6deg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  #wallet{position:fixed;inset:0;z-index:40;background:rgba(255,230,236,.97);overflow:auto;opacity:0;visibility:hidden;transition:.4s;padding:70px 16px 40px}
+  #wallet.show{opacity:1;visibility:visible}
+  #wallet h3{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:2.2rem;text-align:center;margin-bottom:6px;color:var(--ink)}
+  #wallet .hint{text-align:center;color:var(--muted);font-family:'Caveat',cursive;font-size:1.2rem;margin-bottom:20px}
+  .wl{max-width:460px;margin:0 auto}
+  .wl .ticket{margin:0 0 16px}
+
   body.intro-on .door, body.intro-on header > *{animation-play-state:paused}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -337,6 +367,7 @@
 
 <main>
   <div class="topbar">
+    <button class="pill" id="valesbtn" title="Tus vales" hidden>vales</button>
     <button class="pill" id="albumbtn" title="Álbum de recuerdos">álbum</button>
     <button class="pill off" id="musicbtn" title="Música" hidden>música</button>
     <button class="pill" id="replay" title="Volver a abrir el regalo">regalo</button>
@@ -372,6 +403,7 @@
       <div class="pic" id="pic"><div class="bigheart" id="bigheart">♥</div></div>
       <div class="day"><span id="mday"></span><button class="lk" id="like" title="Me encanta">♥</button></div>
       <div class="text" id="mtext"></div>
+      <div id="valewrap"></div>
       <div class="reply"><label for="replybox">contéstame aquí (lo ves solo tú)</label><textarea id="replybox" placeholder="…"></textarea><div class="saved" id="savednote">guardado ♡</div></div>
     </div>
   </div>
@@ -384,6 +416,13 @@
   <h3>nuestro álbum</h3>
   <div class="hint">lo que ya has abierto, con lo que me has contestado</div>
   <div class="shelf" id="shelf"></div>
+</div>
+
+<div id="wallet">
+  <div class="topbar"><button class="pill" id="walletclose">✕</button></div>
+  <h3>tus vales</h3>
+  <div class="hint">guárdalos bien. cuando quieras usar uno, toca «canjear» y enséñamelo</div>
+  <div class="wl" id="walletlist"></div>
 </div>
 
 <div id="finale">
@@ -532,7 +571,31 @@ function mediaEl(d, big){ const sp = especial(d);
   if(sp && (sp.tipo==="vale" || sp.tipo==="texto")){ const c=document.createElement("div"); c.className="ph vale"; c.innerHTML=`<div class="vt">${sp.titulo||""}</div><div class="vx">${sp.texto||""}</div>`+(sp.nota?`<div class="vn">${sp.nota}</div>`:""); return c; }
   const img = new Image(); img.src = fotoSrc(d); img.alt = "Día "+d; img.loading="lazy";
   img.onerror = () => { const ph = document.createElement("div"); ph.className="ph"; ph.textContent="Día "+d; img.replaceWith(ph) }; return img; }
-function fillBack(el,d){ const b=el.querySelector(".back"); b.innerHTML=""; b.appendChild(mediaEl(d)); b.insertAdjacentHTML("beforeend",`<span class="badge">${d}</span>` + (read("like-"+d)?'<span class="liked">♥</span>':"")); }
+function fillBack(el,d){ const b=el.querySelector(".back"); b.innerHTML=""; b.appendChild(mediaEl(d)); b.insertAdjacentHTML("beforeend",`<span class="badge">${d}</span>` + (read("like-"+d)?'<span class="liked">♥</span>':"") + (valeDe(d)?'<span class="tk-badge">vale</span>':"")); }
+
+/* ---------- Vales ---------- */
+const esc = s => String(s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const valeDe = d => (DIA[d]||{}).vale;
+function fechaCorta(iso){ try{ const [y,m,dd]=iso.slice(0,10).split("-"); return `${+dd}/${+m}`; }catch(e){ return ""; } }
+function ticketEl(d, pop){
+  const v=valeDe(d); if(!v) return null; const used=read("vale-usado-"+d);
+  const t=document.createElement("div"); t.className="ticket"+(used?" used":"")+(pop?" pop":"");
+  t.innerHTML=`<div class="tk-l"><div class="tk-k">${esc(v.titulo||"vale por")}</div><div class="tk-t">${esc(v.texto)}</div><div class="tk-n">${esc(v.nota||"sin fecha de caducidad")}</div></div>
+    <div class="tk-r"><div class="tk-num">nº ${pad(d)}</div>${used?`<div class="tk-when">usado el<br>${fechaCorta(used)}</div>`:'<button class="tk-btn">canjear</button>'}</div><div class="tk-stamp">canjeado</div>`;
+  const btn=t.querySelector(".tk-btn"); let armed=null;
+  if(btn) btn.onclick = e=>{ e.stopPropagation();
+    if(!btn.classList.contains("sure")){ btn.classList.add("sure"); btn.textContent="¿seguro?"; clearTimeout(armed); armed=setTimeout(()=>{ btn.classList.remove("sure"); btn.textContent="canjear"; },3500); return; }
+    const when = new Date(nowMs()).toISOString(); store("vale-usado-"+d, when);
+    t.classList.add("used"); btn.replaceWith(Object.assign(document.createElement("div"),{className:"tk-when",innerHTML:`usado el<br>${fechaCorta(when)}`}));
+    sparkleSound(); try{ navigator.vibrate && navigator.vibrate([20,40,60]) }catch(x){} showToast("canjeado ♡ ahora enséñaselo a Marco"); };
+  return t;
+}
+function showVale(d, pop){ const w=$("valewrap"); w.innerHTML=""; const t=ticketEl(d, pop); if(t){ w.appendChild(t); if(pop){ bell(); } } }
+function updateValesBtn(){ const hay=[...Array(24)].some((_,i)=>isUnlocked(i+1) && read("abierto-"+(i+1)) && valeDe(i+1)); $("valesbtn").hidden=!hay; }
+$("valesbtn").onclick = ()=>{ const l=$("walletlist"); l.innerHTML="";
+  for(let d=1; d<=24; d++){ if(isUnlocked(d) && read("abierto-"+d)){ const t=ticketEl(d,false); if(t) l.appendChild(t); } }
+  $("wallet").classList.add("show"); };
+$("walletclose").onclick = ()=>$("wallet").classList.remove("show");
 function buildGrid(){
 const grid = $("grid"); grid.innerHTML = "";
 for(let d=1; d<=24; d++){
@@ -544,7 +607,7 @@ for(let d=1; d<=24; d++){
     if(read("abierto-"+d)) { el.classList.add("open"); fillBack(el,d); } }
   el.addEventListener("click", ()=>openDay(d, el)); grid.appendChild(el);
 }
-updateProgress();
+updateProgress(); updateValesBtn();
 }
 const toast = $("toast"); let tt;
 function showToast(msg){ toast.textContent=msg; toast.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>toast.classList.remove("show"),2300) }
@@ -558,7 +621,7 @@ function openDay(d, el){
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
-    fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); chime(); sparks(el);
+    fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
     setTimeout(()=>showModal(d, true), 750);
   } else showModal(d);
@@ -575,14 +638,15 @@ function showModal(d, fresh){
   $("like").classList.toggle("on", !!read("like-"+d));
   $("replybox").value = read("nota-"+d) || ""; $("savednote").style.opacity=0;
   modal.classList.add("show"); requestAnimationFrame(()=>requestAnimationFrame(()=>pic.classList.add("dev")));
-  if(fresh){ $("mtext").textContent=""; setTimeout(()=>typeText($("mtext"), txt), 900); } else { clearInterval(typer); $("mtext").textContent = txt; }
+  $("valewrap").innerHTML="";
+  if(fresh){ $("mtext").textContent=""; setTimeout(()=>typeText($("mtext"), txt, 34, ()=>setTimeout(()=>showVale(d,true),350)), 900); } else { clearInterval(typer); $("mtext").textContent = txt; showVale(d,false); }
   const list=openedDays(), i=list.indexOf(d); $("prev").disabled = i<=0; $("next").disabled = i<0 || i>=list.length-1;
 }
 function step(dir){ const list=openedDays(), i=list.indexOf(current)+dir; if(list[i]) showModal(list[i]); }
 $("prev").onclick = e=>{ e.stopPropagation(); step(-1) }; $("next").onclick = e=>{ e.stopPropagation(); step(1) };
 function closeModal(){ modal.classList.remove("show"); clearInterval(typer); if(current===24 && !read("final-visto")) setTimeout(showFinale, 400); }
 $("close").onclick = closeModal; modal.addEventListener("click", e=>{ if(e.target===modal) closeModal() });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeModal(); $("zoom").classList.remove("show"); $("album").classList.remove("show"); } if(modal.classList.contains("show")){ if(e.key==="ArrowLeft") step(-1); if(e.key==="ArrowRight") step(1);} });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeModal(); $("zoom").classList.remove("show"); $("album").classList.remove("show"); $("wallet").classList.remove("show"); } if(modal.classList.contains("show")){ if(e.key==="ArrowLeft") step(-1); if(e.key==="ArrowRight") step(1);} });
 let sx=null; modal.addEventListener("touchstart", e=>sx=e.touches[0].clientX, {passive:true});
 modal.addEventListener("touchend", e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>70 && document.activeElement!==$("replybox")) step(dx<0?1:-1); });
 // like + doble toque

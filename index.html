@@ -320,7 +320,7 @@
   .ticket.used .tk-btn{display:none}
   .tk-when{font-family:'Caveat',cursive;font-size:.95rem;color:#9a4a6a;text-align:center;line-height:1.1}
   .tk-badge{position:absolute;right:6px;top:6px;background:var(--red);color:#fff;font-family:'Caveat',cursive;font-size:.85rem;line-height:1;padding:3px 7px;border-radius:4px;transform:rotate(6deg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
-  #wallet{position:fixed;inset:0;z-index:40;background:rgba(255,230,236,.97);overflow:auto;opacity:0;visibility:hidden;transition:.4s;padding:70px 16px 40px}
+  #wallet{position:fixed;inset:0;z-index:40;background:linear-gradient(180deg,#fff6f8 0%,#ffe4eb 100%);overflow:auto;opacity:0;visibility:hidden;transition:.4s;padding:70px 16px 40px}
   #wallet.show{opacity:1;visibility:visible}
   #wallet h3{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:2.2rem;text-align:center;margin-bottom:6px;color:var(--ink)}
   #wallet .hint{text-align:center;color:var(--muted);font-family:'Caveat',cursive;font-size:1.2rem;margin-bottom:20px}
@@ -590,7 +590,7 @@ function ticketEl(d, pop){
     sparkleSound(); try{ navigator.vibrate && navigator.vibrate([20,40,60]) }catch(x){} showToast("canjeado ♡ ahora enséñaselo a Marco"); };
   return t;
 }
-function showVale(d, pop){ const w=$("valewrap"); w.innerHTML=""; const t=ticketEl(d, pop); if(t){ w.appendChild(t); if(pop){ bell(); } } }
+function showVale(d, pop){ const w=$("valewrap"); w.innerHTML=""; const t=ticketEl(d, pop); if(t){ w.appendChild(t); if(pop){ bell(); const p=document.querySelector(".polaroid"); setTimeout(()=>p.scrollTo({top:p.scrollHeight, behavior:"smooth"}),150); } } }
 function updateValesBtn(){ const hay=[...Array(24)].some((_,i)=>isUnlocked(i+1) && read("abierto-"+(i+1)) && valeDe(i+1)); $("valesbtn").hidden=!hay; }
 $("valesbtn").onclick = ()=>{ const l=$("walletlist"); l.innerHTML="";
   for(let d=1; d<=24; d++){ if(isUnlocked(d) && read("abierto-"+d)){ const t=ticketEl(d,false); if(t) l.appendChild(t); } }

@@ -2,5 +2,12 @@
   "texto": "Esta foto la miro mucho. Tú de granate, yo de traje, un beso en una puerta de piedra. Un día nos tocará a nosotros, ya lo sabes.",
   "vale": {
     "texto": "una cena elegante, de las de arreglarnos los dos"
+  },
+  "acertijo": {
+    "pregunta": "Me pongo al cuello con la camisa, y en las bodas me llevas de granate. ¿Qué soy?",
+    "respuestas": [
+      "corbata"
+    ],
+    "pista": "se hace un nudo"
   }
 }

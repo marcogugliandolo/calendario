@@ -2,5 +2,13 @@
   "texto": "Solo tú, entre flores, con la sonrisa esa que pones cuando sabes que te estoy haciendo una foto. Me tienes loco.",
   "vale": {
     "texto": "algo de Hello Kitty o de Snoopy que te guste. invito yo"
+  },
+  "acertijo": {
+    "pregunta": "Es una gatita blanca con un lazo en la oreja y no tiene boca. ¿Quién es?",
+    "respuestas": [
+      "Hello Kitty",
+      "Kitty"
+    ],
+    "pista": "dice hello"
   }
 }

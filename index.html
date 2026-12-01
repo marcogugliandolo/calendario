@@ -297,6 +297,29 @@
   .fw{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:fw 1.4s ease-out forwards;--x:0;--y:0}
   @keyframes fw{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 
+  /* ---------- Acertijo ---------- */
+  #riddle{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:12vh 18px 18px;background:rgba(255,214,224,.88);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:.35s}
+  #riddle.show{opacity:1;visibility:visible}
+  .rd-card{position:relative;width:min(92vw,400px);background:#fff;border-radius:14px;padding:26px 22px 20px;text-align:center;color:var(--ink);
+    box-shadow:0 30px 70px rgba(201,58,88,.35),0 0 0 2px var(--rose);transform:translateY(20px) scale(.95);transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}
+  #riddle.show .rd-card{transform:none}
+  .rd-card.shake{animation:shake .5s ease-in-out}
+  .rd-card.win{animation:rdwin .6s ease-out}
+  @keyframes rdwin{0%{transform:scale(1)}40%{transform:scale(1.05) rotate(-1deg)}100%{transform:scale(1)}}
+  .rd-bear{width:70px;margin:-62px auto 4px}
+  .rd-bear .bear{width:100%;margin:0;animation:bearbob 3s ease-in-out infinite}
+  .rd-k{font-family:'Nunito',sans-serif;font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--red);font-weight:700}
+  .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
+  #rdform{display:flex;gap:8px}
+  #rdin{flex:1;min-width:0;font-family:'Caveat',cursive;font-size:1.35rem;color:var(--ink);background:#fff7f9;border:2px solid var(--rose);border-radius:999px;padding:6px 16px;outline:none}
+  #rdin:focus{border-color:var(--red)}
+  #rdform .btn{padding:8px 16px;font-size:1.15rem}
+  .rd-msg{font-family:'Caveat',cursive;font-size:1.25rem;color:var(--red);min-height:1.6em;margin-top:10px}
+  .rd-extra{display:flex;justify-content:center;gap:14px}
+  .rd-extra button{background:none;border:0;font-family:'Caveat',cursive;font-size:1.15rem;color:#9a4a6a;text-decoration:underline;cursor:pointer}
+  .rd-close{position:absolute;top:6px;right:12px;background:none;border:0;font-size:1.7rem;color:var(--ink);opacity:.6;cursor:pointer}
+
   /* ---------- Vales ---------- */
   .ticket{position:relative;display:flex;margin:16px 2px 4px;background:linear-gradient(135deg,#fff3f6,#ffe1e9);border-radius:10px;
     box-shadow:0 6px 16px rgba(201,58,88,.18);color:var(--ink);
@@ -416,6 +439,22 @@
   <h3>nuestro álbum</h3>
   <div class="hint">lo que ya has abierto, con lo que me has contestado</div>
   <div class="shelf" id="shelf"></div>
+</div>
+
+<div id="riddle">
+  <div class="rd-card" id="rdcard">
+    <div class="tape"></div>
+    <div class="rd-bear" id="rdbear"></div>
+    <div class="rd-k" id="rdk"></div>
+    <div class="rd-q" id="rdq"></div>
+    <form id="rdform" autocomplete="off">
+      <input id="rdin" type="text" placeholder="tu respuesta…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <button class="btn" type="submit">comprobar</button>
+    </form>
+    <div class="rd-msg" id="rdmsg"></div>
+    <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
+    <button type="button" class="rd-close" id="rdclose" aria-label="Cerrar">×</button>
+  </div>
 </div>
 
 <div id="wallet">
@@ -620,12 +659,42 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && DIA[d].acertijo && !read("acertijo-"+d)){ showRiddle(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
     setTimeout(()=>showModal(d, true), 750);
   } else showModal(d);
 }
+
+/* ---------- Acertijo antes de abrir ---------- */
+const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]+/g," ")
+  .split(/\s+/).filter(w=>w && !["el","la","los","las","un","una","unos","unas","de","del","mi","tu"].includes(w)).map(w=>w.replace(/(es|s)$/,"")).join(" ");
+function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
+  return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
+const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
+let rdDone=null, rdDay=0, rdTries=0;
+function showRiddle(d, done){
+  const a=DIA[d].acertijo; rdDone=done; rdDay=d; rdTries=0;
+  $("rdk").textContent = `acertijo del día ${d}`; $("rdq").textContent = a.pregunta; $("rdin").value=""; $("rdmsg").textContent="para abrir la puerta, adivina…";
+  $("rdhint").hidden = true; $("rdgive").hidden = true;
+  $("riddle").classList.add("show"); setTimeout(()=>$("rdin").focus(), 400);
+}
+function closeRiddle(){ $("riddle").classList.remove("show"); $("rdin").blur(); }
+$("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDay].acertijo, card=$("rdcard");
+  if(acierta($("rdin").value, a.respuestas)){
+    store("acertijo-"+rdDay,"1"); $("rdmsg").textContent="¡eso es! ♡"; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound();
+    try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+    setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 900); return; }
+  rdTries++; $("rdmsg").textContent = FALLOS[(rdTries-1) % FALLOS.length]; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
+  if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
+$("rdhint").onclick = ()=>{ $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
+$("rdgive").onclick = ()=>{ const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+  $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
+  setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; };
+$("riddle").addEventListener("click", e=>{ if(e.target===$("riddle")){ closeRiddle(); rdDone=null; } });
 
 /* ---------- Polaroid ---------- */
 const modal = $("modal"); let current=0, typer=null;
@@ -720,7 +789,7 @@ const bearHugSVG = `<svg class="bear hug" viewBox="0 0 120 130" aria-hidden="tru
   <path d="M84 92 q8 10 -2 18 q-6 4 -14 -2" fill="none" stroke="var(--bear)" stroke-width="10" stroke-linecap="round"/>
   <circle cx="52" cy="104" r="5" fill="var(--bear-2)"/><circle cx="68" cy="104" r="5" fill="var(--bear-2)"/>
 </svg>`;
-$("bear1").innerHTML = bearSVG; $("hdrbear").innerHTML = bearSVG;
+$("bear1").innerHTML = bearSVG; $("hdrbear").innerHTML = bearSVG; $("rdbear").innerHTML = bearSVG;
 $("icat-a").insertAdjacentHTML("beforeend", catSVG("a","tabby")); $("icat-b").insertAdjacentHTML("beforeend", catSVG("b","tuxedo"));
 function catSay(which, txt, delay=0){ const cw=$("icat-"+which), b=cw.querySelector(".bubble"), cat=cw.querySelector(".cat");
   setTimeout(()=>{ b.textContent=txt; b.classList.add("show"); cat.classList.remove("purr"); void cat.offsetWidth; cat.classList.add("purr"); setTimeout(()=>b.classList.remove("show"), 2600); }, delay); }

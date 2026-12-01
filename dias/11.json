@@ -2,5 +2,14 @@
   "texto": "Milán. Tú elegantísima en la Galería y yo con los pantalones cortos. Alguien tiene estilo en esta pareja y no soy yo.",
   "vale": {
     "texto": "una tarde de compras: yo llevo las bolsas y no me quejo ni una vez"
+  },
+  "acertijo": {
+    "pregunta": "Salgo de casa vacía y vuelvo llena; tú escoges lo de dentro y yo lo cargo. ¿Qué soy?",
+    "respuestas": [
+      "bolsa",
+      "bolsas",
+      "bolso"
+    ],
+    "pista": "en las tiendas te dan una"
   }
 }

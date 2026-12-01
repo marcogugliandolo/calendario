@@ -2,5 +2,15 @@
   "texto": "Mira qué cosa. Esos rizos y esa mirada ya eran tuyos antes de conocerme. Me habría enamorado igual, a cualquier edad.",
   "vale": {
     "texto": "un peluche nuevo para tu colección, el que tú elijas"
+  },
+  "acertijo": {
+    "pregunta": "Soy suave, tengo orejitas redondas, no muerdo y me encanta que me abraces. ¿Qué soy?",
+    "respuestas": [
+      "osito",
+      "oso",
+      "peluche",
+      "osito de peluche"
+    ],
+    "pista": "el narrador de este calendario es uno"
   }
 }

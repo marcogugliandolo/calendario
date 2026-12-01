@@ -2,5 +2,12 @@
   "texto": "Tú posando bien y yo haciendo el ganso. Resumen de nuestra relación en una foto.",
   "vale": {
     "texto": "una ruta por un sitio bonito de Galicia que tú elijas, con comida incluida"
+  },
+  "acertijo": {
+    "pregunta": "Aquí llueve mucho, hay pulpo, empanada y meigas, y es nuestra tierra. ¿Qué es?",
+    "respuestas": [
+      "Galicia"
+    ],
+    "pista": "dicen que las meigas haberlas, hailas"
   }
 }

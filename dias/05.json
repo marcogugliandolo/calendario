@@ -2,5 +2,13 @@
   "texto": "Mira qué cara de tonto se me queda cuando estás al lado. Pues así ando por la vida.",
   "vale": {
     "texto": "un masaje de 30 minutos, sin prisas y sin quejarme"
+  },
+  "acertijo": {
+    "pregunta": "Tenemos cinco dedos cada una, te abrazamos, te escribimos y hoy te vamos a dar un masaje. ¿Qué somos?",
+    "respuestas": [
+      "manos",
+      "mano"
+    ],
+    "pista": "las llevas al final de los brazos"
   }
 }

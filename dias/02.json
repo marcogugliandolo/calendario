@@ -1,6 +1,15 @@
 {
-  "texto": "Esta calle la cruzamos tres veces porque no encontrábamos la panadería. Mereció la pena, sobre todo por ti ahí plantada con esas bolsas.",
+  "texto": "Aquel mercadillo en ese pueblito tan bonito, todo blanco y lleno de flores. Tú encantada mirando puestos y yo encantado mirándote a ti (y cargando las bolsas, claro).",
   "vale": {
-    "texto": "una merienda en tu pastelería favorita. pides todo lo que quieras"
+    "texto": "una merienda en tu cafetería favorita. pides todo lo que quieras"
+  },
+  "acertijo": {
+    "pregunta": "Soy oscuro y calentito, me tomas para despertarte, y si me echas leche me vuelvo más clarito. ¿Qué soy?",
+    "respuestas": [
+      "café",
+      "cafe",
+      "un café"
+    ],
+    "pista": "huele de maravilla en las cafeterías"
   }
 }

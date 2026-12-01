@@ -2,5 +2,14 @@
   "texto": "De boda, los dos arregladísimos… y a los dos segundos sacando la lengua. No tenemos arreglo y me encanta.",
   "vale": {
     "texto": "una noche de bailar hasta que cierren, aunque yo baile fatal"
+  },
+  "acertijo": {
+    "pregunta": "Se hace con los pies y con música, en las bodas hasta que cierran… y alguno lo hace fatal. ¿Qué es?",
+    "respuestas": [
+      "bailar",
+      "baile",
+      "bailar juntos"
+    ],
+    "pista": "un, dos, tres…"
   }
 }

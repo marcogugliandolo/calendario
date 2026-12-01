@@ -2,5 +2,13 @@
   "texto": "Fuimos a ver al David de Miguel Ángel y acabé mirándote más a ti. Lo siento por él, lleva ahí 500 años.",
   "vale": {
     "texto": "una noche italiana: pizza, pasta y tiramisú"
+  },
+  "acertijo": {
+    "pregunta": "Redonda, con tomate y queso, viene en una caja cuadrada y se come en triángulos. ¿Qué es?",
+    "respuestas": [
+      "pizza",
+      "una pizza"
+    ],
+    "pista": "italiana de nacimiento"
   }
 }

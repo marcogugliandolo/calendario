@@ -3,5 +3,17 @@
   "vale": {
     "texto": "desayuno en la cama: tortitas, zumo y lo que me pidas",
     "nota": "un día de fin de semana, tú avisas"
+  },
+  "acertijo": {
+    "pregunta": "Redonditas y finas, nos hacen en la sartén; con sirope o con nata, somos el mejor desayuno. ¿Qué somos?",
+    "respuestas": [
+      "tortitas",
+      "tortita",
+      "crepes",
+      "crepe",
+      "pancakes",
+      "panqueques"
+    ],
+    "pista": "se apilan una encima de otra"
   }
 }

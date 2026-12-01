@@ -3,5 +3,13 @@
   "vale": {
     "texto": "un domingo de manta, sofá y pelis. eliges tú todas",
     "nota": "Duki y Pixi incluidos"
+  },
+  "acertijo": {
+    "pregunta": "Son dos, tienen bigotes, duermen dieciséis horas al día y han supervisado este calendario. ¿Cómo se llama uno de ellos?",
+    "respuestas": [
+      "Duki",
+      "Pixi"
+    ],
+    "pista": "maúllan cuando tienen hambre"
   }
 }

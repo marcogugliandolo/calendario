@@ -2,5 +2,12 @@
   "texto": "Un beso con viento en la cara y el mar abajo. Me da igual dónde sea: si estás tú, repito.",
   "vale": {
     "texto": "un plan sorpresa: yo lo organizo todo, tú solo te dejas llevar"
+  },
+  "acertijo": {
+    "pregunta": "Cuanto más me escondes, más ilusión doy; si te lo cuento antes, me estropeo. ¿Qué soy?",
+    "respuestas": [
+      "sorpresa"
+    ],
+    "pista": "hoy no te digo nada…"
   }
 }

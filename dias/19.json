@@ -2,5 +2,12 @@
   "texto": "Bilbao, frío, y yo con la cara de sueño de siempre. Tú en cambio sales perfecta. Ya ni me sorprende.",
   "vale": {
     "texto": "un museo o exposición que te apetezca, y no digo «¿nos vamos ya?»"
+  },
+  "acertijo": {
+    "pregunta": "Guardo cuadros y estatuas, hay que hablar bajito y siempre hay alguien que pregunta «¿nos vamos ya?». ¿Qué soy?",
+    "respuestas": [
+      "museo"
+    ],
+    "pista": "el Prado es uno"
   }
 }

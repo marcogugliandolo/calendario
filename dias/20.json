@@ -2,5 +2,13 @@
   "texto": "Las rosas te las llevé sin motivo. Y esa carita que pusiste es el motivo para seguir llevándotelas.",
   "vale": {
     "texto": "un ramo de flores, porque sí"
+  },
+  "acertijo": {
+    "pregunta": "Soy roja, huelo de maravilla, me regalan por amor… pero cuidado con mis espinas. ¿Qué soy?",
+    "respuestas": [
+      "rosa",
+      "rosas"
+    ],
+    "pista": "es una flor"
   }
 }

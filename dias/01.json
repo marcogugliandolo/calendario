@@ -3,5 +3,13 @@
   "vale": {
     "texto": "una tarde de chocolate con churros, tú eliges el sitio",
     "nota": "para estrenar diciembre"
+  },
+  "acertijo": {
+    "pregunta": "Alargados, con azúcar, me mojas en chocolate caliente. ¿Qué soy?",
+    "respuestas": [
+      "churros",
+      "churro"
+    ],
+    "pista": "los de hoy van con chocolate"
   }
 }

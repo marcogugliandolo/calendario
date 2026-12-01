@@ -3,5 +3,14 @@
   "vale": {
     "texto": "un día en A Coruña: paseo por Riazor, buena comida y lo que te apetezca",
     "nota": "mitad del calendario, esto se celebra"
+  },
+  "acertijo": {
+    "pregunta": "Soy el faro romano más antiguo del mundo que sigue funcionando, y vivo en A Coruña. ¿Cómo me llamo?",
+    "respuestas": [
+      "Torre de Hércules",
+      "Hércules",
+      "Hercules"
+    ],
+    "pista": "me llamo como un héroe griego muy fuerte"
   }
 }

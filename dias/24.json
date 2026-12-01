@@ -4,5 +4,13 @@
   "vale": {
     "texto": "un viaje juntos: tú eliges el destino, yo me encargo de todo lo demás",
     "nota": "2027 · fecha a elegir"
+  },
+  "acertijo": {
+    "pregunta": "Soy dulce, de chocolate, y es como te llamo yo. ¿Qué soy?",
+    "respuestas": [
+      "bombón",
+      "bombon"
+    ],
+    "pista": "lo sabes de sobra ♡"
   }
 }

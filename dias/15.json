@@ -2,5 +2,12 @@
   "texto": "Atardecer, hotel detrás y nosotros a lo nuestro. La gente pasaba y nos daba exactamente igual.",
   "vale": {
     "texto": "un brunch de los buenos, de los de hacerle foto"
+  },
+  "acertijo": {
+    "pregunta": "No soy desayuno ni comida: soy las dos cosas a la vez, y me encanta salir en fotos. ¿Qué soy?",
+    "respuestas": [
+      "brunch"
+    ],
+    "pista": "palabra en inglés"
   }
 }

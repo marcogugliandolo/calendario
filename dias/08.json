@@ -3,5 +3,17 @@
   "vale": {
     "texto": "una sesión de fotos tuya: yo de fotógrafo todo el tiempo que quieras",
     "nota": "sin protestar por repetir"
+  },
+  "acertijo": {
+    "pregunta": "Tengo un ojo pero no veo, guardo momentos para siempre y siempre me pides que repita. ¿Qué soy?",
+    "respuestas": [
+      "cámara",
+      "camara",
+      "cámara de fotos",
+      "móvil",
+      "movil",
+      "foto"
+    ],
+    "pista": "clic"
   }
 }

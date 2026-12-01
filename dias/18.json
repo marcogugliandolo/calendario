@@ -3,5 +3,16 @@
   "vale": {
     "texto": "ir a ver las luces de Navidad juntos y cenar por ahí",
     "nota": "válido estas navidades"
+  },
+  "acertijo": {
+    "pregunta": "En diciembre me encienden, me cuelgan por las calles y hago que todo brille. ¿Qué soy?",
+    "respuestas": [
+      "luces",
+      "luz",
+      "luces de navidad",
+      "bombillas",
+      "bombilla"
+    ],
+    "pista": "Vigo presume mucho de ellas"
   }
 }

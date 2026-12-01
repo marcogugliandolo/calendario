@@ -3,5 +3,14 @@
   "vale": {
     "texto": "tu comida favorita a domicilio y peli, el día que llegues cansada",
     "nota": "úsalo en un día malo"
+  },
+  "acertijo": {
+    "pregunta": "Tengo principio y final, duro casi dos horas y me ves en el sofá con palomitas. ¿Qué soy?",
+    "respuestas": [
+      "película",
+      "pelicula",
+      "peli"
+    ],
+    "pista": "en el cine también me echan"
   }
 }

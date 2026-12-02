@@ -15,3 +15,4 @@
 - Modo prueba: pon `PREVIEW_KEY` en el stack y entra una vez con `/?clave=TU_CLAVE`. Para salir: `/?clave=`.
 - Vales: en `dias/NN.json` → `"vale": {"texto": "una cena donde tú elijas", "nota": "sin fecha de caducidad"}` (opcional `"titulo"`, por defecto «vale por»). Ella lo canjea desde la polaroid o desde el botón «vales».
 - Acertijo para abrir cada puerta: `dias/NN.json` → `"acertijo": {"pregunta": "...", "respuestas": ["café","cafe"], "pista": "..."}`. Acepta mayúsculas, tildes y plurales. Tras 3 fallos aparece «me rindo».
+- Laberinto en vez de acertijo: `dias/NN.json` → `"laberinto": {"titulo": "...", "texto": "...", "meta": "🌊", "columnas": 8, "filas": 10}`. Se recorre arrastrando el dedo; a los 45 s aparece «me rindo».

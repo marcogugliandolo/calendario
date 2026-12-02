@@ -312,6 +312,10 @@
   .rd-k{font-family:'Nunito',sans-serif;font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--red);font-weight:700}
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
+  #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
+  #mzwrap[hidden],#rdform[hidden]{display:none}
+  #mz{touch-action:none;border-radius:12px;background:#fff7f9;box-shadow:inset 0 0 0 2px var(--rose);cursor:pointer;-webkit-user-select:none;user-select:none}
+  #riddle.maze{padding-top:9vh}
   #rdin{flex:1;min-width:0;font-family:'Caveat',cursive;font-size:1.35rem;color:var(--ink);background:#fff7f9;border:2px solid var(--rose);border-radius:999px;padding:6px 16px;outline:none}
   #rdin:focus{border-color:var(--red)}
   #rdform .btn{padding:8px 16px;font-size:1.15rem}
@@ -451,6 +455,7 @@
       <input id="rdin" type="text" placeholder="tu respuesta…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
       <button class="btn" type="submit">comprobar</button>
     </form>
+    <div id="mzwrap" hidden><canvas id="mz"></canvas></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
     <button type="button" class="rd-close" id="rdclose" aria-label="Cerrar">×</button>
@@ -659,7 +664,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && DIA[d].acertijo && !read("acertijo-"+d)){ showRiddle(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto) && !read("acertijo-"+d)){ (DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -674,7 +679,9 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
+function riddleMode(maze){ $("rdform").hidden=maze; $("mzwrap").hidden=!maze; $("riddle").classList.toggle("maze",maze); clearTimeout(MZ.giveT); MZ.active=maze; }
 function showRiddle(d, done){
+  riddleMode(false);
   const a=DIA[d].acertijo; rdDone=done; rdDay=d; rdTries=0;
   $("rdk").textContent = `acertijo del día ${d}`; $("rdq").textContent = a.pregunta; $("rdin").value=""; $("rdmsg").textContent="para abrir la puerta, adivina…";
   $("rdhint").hidden = true; $("rdgive").hidden = true;
@@ -690,10 +697,91 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
 $("rdhint").onclick = ()=>{ $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; };
+
+/* ---------- Laberinto (con el dedo) ---------- */
+const MZ = { active:false, giveT:null };
+function mulberry(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function genMaze(C,R,seed){
+  const rnd=mulberry(seed), open=Array.from({length:C*R},()=>({n:0,s:0,e:0,w:0})), seen=new Uint8Array(C*R), st=[0]; seen[0]=1;
+  const dirs=[["n",0,-1,"s"],["s",0,1,"n"],["e",1,0,"w"],["w",-1,0,"e"]];
+  while(st.length){ const c=st[st.length-1], x=c%C, y=(c/C)|0;
+    const nb=dirs.filter(([,dx,dy])=>{ const nx=x+dx, ny=y+dy; return nx>=0&&ny>=0&&nx<C&&ny<R&&!seen[ny*C+nx]; });
+    if(!nb.length){ st.pop(); continue; }
+    const [k,dx,dy,b]=nb[Math.floor(rnd()*nb.length)], n=(y+dy)*C+(x+dx); open[c][k]=1; open[n][b]=1; seen[n]=1; st.push(n); }
+  return open;
+}
+function mzNeighbors(c){ const {C,R,open}=MZ, x=c%C, y=(c/C)|0, o=open[c], out=[];
+  if(o.n) out.push(c-C); if(o.s) out.push(c+C); if(o.e) out.push(c+1); if(o.w) out.push(c-1); return out; }
+function mzPath(from,to,maxDepth){ const prev=new Map([[from,-1]]), q=[[from,0]];
+  while(q.length){ const [c,dpt]=q.shift(); if(c===to){ const p=[]; let k=to; while(k!==from){ p.unshift(k); k=prev.get(k); } return p; }
+    if(dpt>=maxDepth) continue; for(const n of mzNeighbors(c)) if(!prev.has(n)){ prev.set(n,c); q.push([n,dpt+1]); } }
+  return null; }
+function showMaze(d, done){
+  const L=DIA[d].laberinto; rdDone=done; rdDay=d; riddleMode(true);
+  $("rdk").textContent = `reto del día ${d}`; $("rdq").textContent = L.titulo || "llévame hasta la meta con el dedo";
+  $("rdmsg").textContent = L.texto || "arrastra el dedo por los caminos 🧸"; $("rdhint").hidden=true; $("rdgive").hidden=true;
+  const C=L.columnas||8, R=L.filas||10, maxW=Math.min(window.innerWidth*0.92,400)-48, maxH=window.innerHeight*0.56;
+  const cell=Math.floor(Math.min(maxW/C, maxH/R)), cv=$("mz"), dpr=window.devicePixelRatio||1;
+  Object.assign(MZ,{C,R,cell,open:genMaze(C,R,(L.semilla||d*7919)),cur:0,goal:C*R-1,trail:[0],done:false,meta:L.meta||"♥",anim:null});
+  cv.width=C*cell*dpr; cv.height=R*cell*dpr; cv.style.width=C*cell+"px"; cv.style.height=R*cell+"px";
+  MZ.ctx=cv.getContext("2d"); MZ.ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawMaze(); $("riddle").classList.add("show");
+  MZ.giveT=setTimeout(()=>{ if(MZ.active && !MZ.done) $("rdgive").hidden=false; }, 45000);
+}
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+let MZBEAR=null;
+function mzBear(){ if(MZBEAR) return MZBEAR;
+  const svg=bearSVG.replace(/var\(--bear-2\)/g,"#f3d6b4").replace(/var\(--bear\)/g,"#d9a46c").replace(/var\(--red\)/g,"#d7263d").replace('class="bear"','xmlns="http://www.w3.org/2000/svg"');
+  MZBEAR=new Image(); MZBEAR.onload=()=>{ if(MZ.active) drawMaze(); }; MZBEAR.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); return MZBEAR; }
+function drawMaze(){
+  const {ctx,C,R,cell,open,trail,cur,goal}=MZ, W=C*cell, H=R*cell, ctr=c=>[(c%C+.5)*cell, (((c/C)|0)+.5)*cell];
+  ctx.clearRect(0,0,W,H);
+  // camino recorrido
+  if(trail.length>1){ ctx.strokeStyle="rgba(240,138,166,.55)"; ctx.lineWidth=cell*.38; ctx.lineCap="round"; ctx.lineJoin="round";
+    ctx.beginPath(); trail.forEach((c,i)=>{ const [x,y]=ctr(c); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); }
+  // meta con brillo
+  const [gx,gy]=ctr(goal); ctx.fillStyle="rgba(240,138,166,.22)"; ctx.beginPath(); ctx.arc(gx,gy,cell*.48,0,7); ctx.fill();
+  ctx.fillStyle="#000"; ctx.font=`${cell*.64}px ${EMOJI_FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(MZ.meta,gx,gy+cell*.04);
+  // paredes
+  ctx.strokeStyle="#d7263d"; ctx.lineWidth=Math.max(2.5,cell*.09); ctx.lineCap="round"; ctx.beginPath();
+  for(let i=0;i<C*R;i++){ const x=(i%C)*cell, y=((i/C)|0)*cell, o=open[i];
+    if(!o.n && !(i===0)){ ctx.moveTo(x,y); ctx.lineTo(x+cell,y); }
+    if(!o.w){ ctx.moveTo(x,y); ctx.lineTo(x,y+cell); }
+    if((i%C)===C-1 && !o.e){ ctx.moveTo(x+cell,y); ctx.lineTo(x+cell,y+cell); }
+    if(((i/C)|0)===R-1 && !o.s && i!==goal){ ctx.moveTo(x,y+cell); ctx.lineTo(x+cell,y+cell); } }
+  ctx.stroke();
+  // osito
+  const [px,py]=ctr(cur), bi=mzBear(), s=cell*.9;
+  if(bi.complete && bi.naturalWidth) ctx.drawImage(bi,px-s/2,py-s/2,s,s); else { ctx.fillStyle="#000"; ctx.font=`${cell*.7}px ${EMOJI_FONT}`; ctx.fillText("🧸",px,py+cell*.04); }
+}
+function mzMoveTo(target){
+  if(MZ.done || target===MZ.cur) return;
+  const p=mzPath(MZ.cur,target,4); if(!p) return;
+  for(const c of p){ const t=MZ.trail; if(t.length>1 && t[t.length-2]===c) t.pop(); else t.push(c); MZ.cur=c; if(c===MZ.goal) break; }
+  drawMaze(); if(MZ.cur===MZ.goal) mazeWin();
+}
+function mazeWin(msg){
+  MZ.done=true; clearTimeout(MZ.giveT); store("acertijo-"+rdDay,"1"); const card=$("rdcard");
+  $("rdmsg").textContent = msg || "¡llegamos! ♡"; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound();
+  try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+  setTimeout(()=>{ closeRiddle(); MZ.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, msg? 1800 : 1100);
+}
+function mazeGiveUp(){ if(MZ.done) return; MZ.done=true; $("rdgive").hidden=true;
+  const sol=mzPath(MZ.cur,MZ.goal,1e9)||[]; let i=0;
+  MZ.anim=setInterval(()=>{ if(i>=sol.length){ clearInterval(MZ.anim); MZ.done=false; MZ.cur=MZ.goal; mazeWin("te he llevado yo… pero me debes un beso"); return; }
+    const c=sol[i++]; const t=MZ.trail; if(t.length>1 && t[t.length-2]===c) t.pop(); else t.push(c); MZ.cur=c; drawMaze(); }, 70); }
+(function(){ const cv=$("mz"); let down=false;
+  const cellAt=e=>{ const r=cv.getBoundingClientRect(), x=Math.floor((e.clientX-r.left)/MZ.cell), y=Math.floor((e.clientY-r.top)/MZ.cell);
+    return (x<0||y<0||x>=MZ.C||y>=MZ.R)? -1 : y*MZ.C+x; };
+  cv.addEventListener("pointerdown", e=>{ e.preventDefault(); down=true; try{ cv.setPointerCapture(e.pointerId); }catch(x){} ac(); const c=cellAt(e); if(c>=0) mzMoveTo(c); });
+  cv.addEventListener("pointermove", e=>{ if(!down) return; e.preventDefault(); const c=cellAt(e); if(c>=0) mzMoveTo(c); });
+  ["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>down=false));
+  cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+})();
 $("riddle").addEventListener("click", e=>{ if(e.target===$("riddle")){ closeRiddle(); rdDone=null; } });
 
 /* ---------- Polaroid ---------- */

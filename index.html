@@ -628,9 +628,13 @@ const valeDe = d => (DIA[d]||{}).vale;
 function fechaCorta(iso){ try{ const [y,m,dd]=iso.slice(0,10).split("-"); return `${+dd}/${+m}`; }catch(e){ return ""; } }
 function ticketEl(d, pop){
   const v=valeDe(d); if(!v) return null; const used=read("vale-usado-"+d);
-  const t=document.createElement("div"); t.className="ticket"+(used?" used":"")+(pop?" pop":"");
-  t.innerHTML=`<div class="tk-l"><div class="tk-k">${esc(v.titulo||"vale por")}</div><div class="tk-t">${esc(v.texto)}</div><div class="tk-n">${esc(v.nota||"sin fecha de caducidad")}</div></div>
-    <div class="tk-r"><div class="tk-num">nº ${pad(d)}</div>${used?`<div class="tk-when">usado el<br>${fechaCorta(used)}</div>`:'<button class="tk-btn">canjear</button>'}</div><div class="tk-stamp">canjeado</div>`;
+  const hoyStr = SRV ? `${SRV.y}-${pad(SRV.m)}-${pad(SRV.d)}` : "";
+  const caducado = !used && v.caduca && hoyStr > v.caduca;
+  const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const cad = v.caduca ? `válido hasta el ${+v.caduca.slice(8,10)} de ${MESES[+v.caduca.slice(5,7)-1]}` : "";
+  const t=document.createElement("div"); t.className="ticket"+(used||caducado?" used":"")+(pop?" pop":"");
+  t.innerHTML=`<div class="tk-l"><div class="tk-k">${esc(v.titulo||"vale por")}</div><div class="tk-t">${esc(v.texto)}</div><div class="tk-n">${esc([v.nota, cad].filter(Boolean).join(" · ") || "sin fecha de caducidad")}</div></div>
+    <div class="tk-r"><div class="tk-num">nº ${pad(d)}</div>${used?`<div class="tk-when">usado el<br>${fechaCorta(used)}</div>`:caducado?`<div class="tk-when">caducó el<br>${fechaCorta(v.caduca)}</div>`:'<button class="tk-btn">canjear</button>'}</div><div class="tk-stamp">${caducado?"caducado":"canjeado"}</div>`;
   const btn=t.querySelector(".tk-btn"); let armed=null;
   if(btn) btn.onclick = e=>{ e.stopPropagation();
     if(!btn.classList.contains("sure")){ btn.classList.add("sure"); btn.textContent="¿seguro?"; clearTimeout(armed); armed=setTimeout(()=>{ btn.classList.remove("sure"); btn.textContent="canjear"; },3500); return; }

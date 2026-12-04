@@ -313,7 +313,14 @@
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
   #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
-  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden]{display:none}
+  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden]{display:none}
+  #pzwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;background:#fbe9ec;box-shadow:0 8px 20px rgba(201,58,88,.25),0 0 0 3px #fff,0 0 0 5px var(--rose);-webkit-user-select:none;user-select:none}
+  .pz{position:absolute;left:0;top:0;background-repeat:no-repeat;cursor:pointer;transition:transform .38s cubic-bezier(.2,.8,.3,1.15),box-shadow .2s,filter .2s;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9);-webkit-tap-highlight-color:transparent}
+  .pz.sel{box-shadow:inset 0 0 0 4px var(--red),0 6px 16px rgba(201,58,88,.45);z-index:2;filter:brightness(1.1)}
+  .pz.ok{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
+  #pzwrap.solved .pz{box-shadow:none;cursor:default}
+  .pzfull{position:absolute;inset:0;background-size:100% 100%;opacity:0;transition:opacity .35s;pointer-events:none;z-index:3}
+  #pzwrap.peek .pzfull,#pzwrap.solved .pzfull{opacity:1}
   #scwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.25),0 0 0 3px #fff,0 0 0 5px var(--rose)}
   #scwrap canvas{position:absolute;inset:0;display:block}
   #sctop{touch-action:none;cursor:crosshair;transition:opacity .9s ease}
@@ -461,6 +468,7 @@
     </form>
     <div id="mzwrap" hidden><canvas id="mz"></canvas></div>
     <div id="scwrap" hidden><canvas id="scbase"></canvas><canvas id="sctop"></canvas></div>
+    <div id="pzwrap" hidden></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
     <button type="button" class="rd-close" id="rdclose" aria-label="Cerrar">×</button>
@@ -673,7 +681,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca) && !read("acertijo-"+d)){ (DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle) && !read("acertijo-"+d)){ (DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -688,8 +696,8 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
-function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch";
-  $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; }
+function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle";
+  $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); clearTimeout(PZ.hintT); clearTimeout(PZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; PZ.active=mode==="puzzle"; $("rdhint").textContent="una pista"; }
 function showRiddle(d, done){
   riddleMode(false);
   const a=DIA[d].acertijo; rdDone=done; rdDay=d; rdTries=0;
@@ -706,11 +714,60 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   rdTries++; $("rdmsg").textContent = FALLOS[(rdTries-1) % FALLOS.length]; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
-$("rdhint").onclick = ()=>{ $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; };
+
+/* ---------- Puzle con la foto del día ---------- */
+const PZ = { active:false };
+function showPuzzle(d, done){
+  const P=DIA[d].puzle; rdDone=done; rdDay=d; riddleMode("puzzle");
+  $("rdk").textContent = `puzle del día ${d}`; $("rdq").textContent = P.titulo || "recompón la foto de hoy";
+  $("rdmsg").textContent = P.texto || "toca dos piezas para cambiarlas de sitio"; $("rdhint").hidden=true; $("rdgive").hidden=true;
+  const n=P.piezas||3, w=Math.floor((Math.min(window.innerWidth*0.92,400)-48)/n)*n, h=Math.floor(Math.min(w*1.25, window.innerHeight*0.55)/n)*n;
+  const wrap=$("pzwrap"); wrap.innerHTML=""; wrap.className=""; wrap.style.width=w+"px"; wrap.style.height=h+"px";
+  Object.assign(PZ,{n,w,h,tw:w/n,th:h/n,sel:null,done:false,tiles:[],moves:0});
+  const img=new Image(); img.onload=()=>{
+    const c=document.createElement("canvas"), dpr=Math.min(window.devicePixelRatio||1,2); c.width=w*dpr; c.height=h*dpr;
+    const x=c.getContext("2d"), s=Math.max(c.width/img.width,c.height/img.height), iw=img.width*s, ih=img.height*s;
+    x.drawImage(img,(c.width-iw)/2,(c.height-ih)/2,iw,ih); const url=c.toDataURL("image/jpeg",.9);
+    const full=document.createElement("div"); full.className="pzfull"; full.style.backgroundImage=`url(${url})`; wrap.appendChild(full);
+    // orden desordenado (siempre resoluble con intercambios; ninguna pieza en su sitio)
+    const rnd=mulberry(d*4241), N=n*n; let pos=[...Array(N).keys()];
+    do{ for(let i=N-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [pos[i],pos[j]]=[pos[j],pos[i]]; } }while(pos.some((p,i)=>p===i));
+    for(let i=0;i<N;i++){ const t=document.createElement("div"); t.className="pz"; t.dataset.home=i;
+      t.style.width=PZ.tw+"px"; t.style.height=PZ.th+"px"; t.style.backgroundImage=`url(${url})`; t.style.backgroundSize=`${w}px ${h}px`;
+      t.style.backgroundPosition=`${-(i%n)*PZ.tw}px ${-Math.floor(i/n)*PZ.th}px`;
+      t.addEventListener("click", ()=>pzTap(t)); wrap.appendChild(t); PZ.tiles.push({el:t,home:i,at:pos[i]}); }
+    pzLayout(false);
+  }; img.src=fotoSrc(d);
+  $("riddle").classList.add("show");
+  PZ.hintT=setTimeout(()=>{ if(PZ.active && !PZ.done){ $("rdhint").textContent="ver la foto"; $("rdhint").hidden=false; } }, 12000);
+  PZ.giveT=setTimeout(()=>{ if(PZ.active && !PZ.done) $("rdgive").hidden=false; }, 60000);
+}
+function pzLayout(anim){ for(const t of PZ.tiles){ const x=(t.at%PZ.n)*PZ.tw, y=Math.floor(t.at/PZ.n)*PZ.th;
+  if(!anim) t.el.style.transition="none"; t.el.style.transform=`translate(${x}px,${y}px)`; t.el.classList.toggle("ok", t.at===t.home); if(!anim){ void t.el.offsetWidth; t.el.style.transition=""; } } }
+function pzTap(el){
+  if(PZ.done) return; ac(); const t=PZ.tiles.find(k=>k.el===el);
+  if(!PZ.sel){ PZ.sel=t; el.classList.add("sel"); try{ navigator.vibrate && navigator.vibrate(8) }catch(e){} return; }
+  if(PZ.sel===t){ el.classList.remove("sel"); PZ.sel=null; return; }
+  const a=PZ.sel; a.el.classList.remove("sel"); PZ.sel=null; [a.at,t.at]=[t.at,a.at]; PZ.moves++; pzLayout(true);
+  try{ navigator.vibrate && navigator.vibrate(12) }catch(e){}
+  const bien=PZ.tiles.filter(k=>k.at===k.home).length;
+  if(bien===PZ.tiles.length) setTimeout(pzWin, 420);
+  else if((a.at===a.home)||(t.at===t.home)) { $("rdmsg").textContent = ["¡esa va ahí! 👏","¡bien! sigue así","una menos ♡"][PZ.moves%3] + ` · ${bien} de ${PZ.tiles.length}`; tone(880, ac() ? AC.currentTime : 0, .25, .05, "triangle"); }
+}
+function pzPeek(){ const w=$("pzwrap"); w.classList.add("peek"); setTimeout(()=>w.classList.remove("peek"), 1600); }
+function pzWin(msg){
+  if(PZ.done) return; PZ.done=true; clearTimeout(PZ.giveT); clearTimeout(PZ.hintT); $("rdhint").hidden=true; $("rdgive").hidden=true;
+  $("pzwrap").classList.add("solved"); store("acertijo-"+rdDay,"1");
+  const card=$("rdcard"); $("rdmsg").textContent = msg || "¡perfecta! ♡"; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound(); bell();
+  try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+  setTimeout(()=>{ closeRiddle(); PZ.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, msg? 2000 : 1500);
+}
+function pzGiveUp(){ if(PZ.done) return; PZ.tiles.forEach(t=>t.at=t.home); pzLayout(true); setTimeout(()=>pzWin("te la he montado yo… pero me debes un beso"), 450); }
 
 /* ---------- Rasca y gana ---------- */
 const SC = { active:false };

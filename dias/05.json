@@ -1,14 +1,11 @@
 {
-  "texto": "Mira qué cara de tonto se me queda cuando estás al lado. Pues así ando por la vida.",
+  "texto": "No hace falta un sitio especial ni un gran plan: un rayito de sol, tú a mi lado y esa sonrisa tuya, y ya es el mejor día de la semana. Contigo hasta los días normales se vuelven bonitos ☀️💕",
   "vale": {
     "texto": "un masaje de 30 minutos, sin prisas y sin quejarme"
   },
-  "acertijo": {
-    "pregunta": "Tenemos cinco dedos cada una, te abrazamos, te escribimos y hoy te vamos a dar un masaje. ¿Qué somos?",
-    "respuestas": [
-      "manos",
-      "mano"
-    ],
-    "pista": "las llevas al final de los brazos"
+  "puzle": {
+    "titulo": "recompón la foto de hoy",
+    "texto": "toca dos piezas para cambiarlas de sitio",
+    "piezas": 3
   }
 }

@@ -18,3 +18,4 @@
 - Laberinto en vez de acertijo: `dias/NN.json` → `"laberinto": {"titulo": "...", "texto": "...", "meta": "🌊", "columnas": 8, "filas": 10}`. Se recorre arrastrando el dedo; a los 45 s aparece «me rindo».
 - Rasca y gana: `dias/NN.json` → `"rasca": {"titulo": "...", "texto": "..."}`. La foto del día sale tapada y se descubre con el dedo; al 55 % se abre sola.
 - Puzle con la foto del día: `dias/NN.json` → `"puzle": {"titulo": "...", "texto": "...", "piezas": 3}`. Se tocan dos piezas para intercambiarlas; a los 12 s aparece «ver la foto» y al minuto «me rindo».
+- Atrapa corazones: `dias/NN.json` → `"corazones": {"titulo": "...", "texto": "...", "objetivo": 10}`. Caen corazones (y a veces el osito, que vale doble); al minuto aparece «me rindo».

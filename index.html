@@ -313,7 +313,10 @@
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
   #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
-  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden]{display:none}
+  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden]{display:none}
+  #htwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#fff7f9,#ffe4eb);box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
+  #ht{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+  .htcount{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);color:var(--red);font-family:'Caveat',cursive;font-size:1.3rem;font-weight:600;padding:2px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(201,58,88,.2);pointer-events:none}
   #pzwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;background:#fbe9ec;box-shadow:0 8px 20px rgba(201,58,88,.25),0 0 0 3px #fff,0 0 0 5px var(--rose);-webkit-user-select:none;user-select:none}
   .pz{position:absolute;left:0;top:0;background-repeat:no-repeat;cursor:pointer;transition:transform .38s cubic-bezier(.2,.8,.3,1.15),box-shadow .2s,filter .2s;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9);-webkit-tap-highlight-color:transparent}
   .pz.sel{box-shadow:inset 0 0 0 4px var(--red),0 6px 16px rgba(201,58,88,.45);z-index:2;filter:brightness(1.1)}
@@ -469,6 +472,7 @@
     <div id="mzwrap" hidden><canvas id="mz"></canvas></div>
     <div id="scwrap" hidden><canvas id="scbase"></canvas><canvas id="sctop"></canvas></div>
     <div id="pzwrap" hidden></div>
+    <div id="htwrap" hidden><canvas id="ht"></canvas><div class="htcount" id="htcount"></div></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
     <button type="button" class="rd-close" id="rdclose" aria-label="Cerrar">×</button>
@@ -681,7 +685,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle) && !read("acertijo-"+d)){ (DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones) && !read("acertijo-"+d)){ (DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -696,7 +700,7 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
-function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle";
+function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT);
   $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); clearTimeout(PZ.hintT); clearTimeout(PZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; PZ.active=mode==="puzzle"; $("rdhint").textContent="una pista"; }
 function showRiddle(d, done){
   riddleMode(false);
@@ -715,10 +719,66 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
 $("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; };
+
+/* ---------- Atrapa corazones ---------- */
+const HT = { active:false };
+function heartPath(c,x,y,s){ c.beginPath(); c.moveTo(x,y+s*.3);
+  c.bezierCurveTo(x,y-s*.05, x-s*.5,y-s*.1, x-s*.5,y+s*.25); c.bezierCurveTo(x-s*.5,y+s*.55, x-s*.1,y+s*.7, x,y+s*.9);
+  c.bezierCurveTo(x+s*.1,y+s*.7, x+s*.5,y+s*.55, x+s*.5,y+s*.25); c.bezierCurveTo(x+s*.5,y-s*.1, x,y-s*.05, x,y+s*.3); c.closePath(); }
+function showHearts(d, done){
+  const H=DIA[d].corazones; rdDone=done; rdDay=d; riddleMode("hearts");
+  $("rdk").textContent = `reto del día ${d}`; $("rdq").textContent = H.titulo || "atrapa los corazones";
+  $("rdmsg").textContent = H.texto || "tócalos antes de que se escapen 💕"; $("rdhint").hidden=true; $("rdgive").hidden=true;
+  const w=Math.floor(Math.min(window.innerWidth*0.92,400)-48), h=Math.floor(Math.min(w*1.25, window.innerHeight*0.55)), dpr=window.devicePixelRatio||1, cv=$("ht");
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+"px"; cv.style.height=h+"px"; $("htwrap").style.width=w+"px"; $("htwrap").style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  Object.assign(HT,{w,h,ctx,items:[],parts:[],got:0,goal:H.objetivo||10,done:false,last:performance.now(),spawn:0,rnd:mulberry(d*777)});
+  htCount(); $("riddle").classList.add("show"); mzBear();
+  HT.giveT=setTimeout(()=>{ if(HT.active && !HT.done) $("rdgive").hidden=false; }, 60000);
+  requestAnimationFrame(htLoop);
+}
+function htCount(){ $("htcount").textContent = `${Math.min(HT.got,HT.goal)} / ${HT.goal} ♥`; }
+function htLoop(t){
+  if(!HT.active) return; const dt=Math.min(.05,(t-HT.last)/1000); HT.last=t; const {ctx,w,h}=HT, r=HT.rnd;
+  if(!HT.done && (HT.spawn-=dt)<=0){ HT.spawn=.45+r()*.35; const bear=r()<.12, s=bear? 46 : 30+r()*20;
+    HT.items.push({x:s/2+r()*(w-s), y:-s, s, v:(55+r()*65)*(h/420), ph:r()*6, bear, col:["#e4536f","#d7263d","#f08aa6","#c93a58"][Math.floor(r()*4)]}); }
+  ctx.clearRect(0,0,w,h);
+  for(const it of HT.items){ it.y+=it.v*dt; it.ph+=dt*2; const x=it.x+Math.sin(it.ph)*6;
+    if(it.bear){ const bi=mzBear(); if(bi.complete&&bi.naturalWidth) ctx.drawImage(bi,x-it.s/2,it.y-it.s/2,it.s,it.s); }
+    else { ctx.save(); ctx.shadowColor="rgba(201,58,88,.35)"; ctx.shadowBlur=6; ctx.fillStyle=it.col; heartPath(ctx,x,it.y-it.s*.45,it.s); ctx.fill(); ctx.restore();
+      ctx.fillStyle="rgba(255,255,255,.55)"; ctx.beginPath(); ctx.ellipse(x-it.s*.22,it.y-it.s*.22,it.s*.09,it.s*.06,-.6,0,7); ctx.fill(); }
+    it.cx=x; }
+  HT.items=HT.items.filter(it=>it.y<h+it.s && !it.gone);
+  for(const p of HT.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=260*dt; p.life-=dt; ctx.globalAlpha=Math.max(0,p.life/.7); ctx.fillStyle=p.c;
+    if(p.t){ ctx.font=`600 ${p.s}px Caveat, cursive`; ctx.textAlign="center"; ctx.fillText(p.t,p.x,p.y); } else { ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill(); } }
+  ctx.globalAlpha=1; HT.parts=HT.parts.filter(p=>p.life>0);
+  requestAnimationFrame(htLoop);
+}
+function htTap(x,y){
+  if(HT.done) return; let best=null, bd=1e9;
+  for(const it of HT.items){ if(it.gone) continue; const dx=x-it.cx, dy=y-it.y, dd=Math.hypot(dx,dy); if(dd<it.s*.85 && dd<bd){ best=it; bd=dd; } }
+  if(!best) return; best.gone=true; const pts=best.bear?2:1; HT.got+=pts; htCount();
+  for(let i=0;i<14;i++){ const a=Math.random()*6.28, v=60+Math.random()*120; HT.parts.push({x:best.cx,y:best.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,life:.7,s:2+Math.random()*2.5,c:best.bear?"#d9a46c":best.col}); }
+  HT.parts.push({x:best.cx,y:best.y-10,vx:0,vy:-60,life:.8,s:22,c:"#d7263d",t:best.bear?"+2 osito!":"+1"});
+  const c=ac(); if(c) tone(best.bear?660:880+HT.got*30, c.currentTime, .22, .06, "triangle");
+  try{ navigator.vibrate && navigator.vibrate(best.bear?[15,30,15]:10) }catch(e){}
+  if(HT.got>=HT.goal) htWin();
+}
+function htWin(msg){
+  if(HT.done) return; HT.done=true; clearTimeout(HT.giveT); $("rdgive").hidden=true; HT.got=Math.max(HT.got,HT.goal); htCount(); store("acertijo-"+rdDay,"1");
+  for(let i=0;i<40;i++){ const a=Math.random()*6.28, v=80+Math.random()*200; HT.parts.push({x:HT.w/2,y:HT.h/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:.9,s:2+Math.random()*3,c:["#e4536f","#f08aa6","#d7263d","#ffd1dc"][i%4]}); }
+  const card=$("rdcard"); $("rdmsg").textContent = msg || "¡todos tuyos! ♡"; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound(); bell();
+  try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+  setTimeout(()=>{ closeRiddle(); HT.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, msg? 2000 : 1500);
+}
+(function(){ const cv=$("ht");
+  cv.addEventListener("pointerdown", e=>{ e.preventDefault(); ac(); const r=cv.getBoundingClientRect(); htTap(e.clientX-r.left, e.clientY-r.top); });
+  cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+})();
 
 /* ---------- Puzle con la foto del día ---------- */
 const PZ = { active:false };

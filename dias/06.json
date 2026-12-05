@@ -1,15 +1,12 @@
 {
-  "texto": "Tirados en el suelo, en blanco y negro porque la luz era horrible. Y aun así es de mis fotos preferidas.",
+  "texto": "Me encanta que hagas el bobo en las fotos: la lengua fuera, el sol colándose por la persiana y yo enamoradito perdido. Nunca cambies 🤍😛",
   "vale": {
     "texto": "un domingo de manta, sofá y pelis. eliges tú todas",
     "nota": "Duki y Pixi incluidos"
   },
-  "acertijo": {
-    "pregunta": "Son dos, tienen bigotes, duermen dieciséis horas al día y han supervisado este calendario. ¿Cómo se llama uno de ellos?",
-    "respuestas": [
-      "Duki",
-      "Pixi"
-    ],
-    "pista": "maúllan cuando tienen hambre"
+  "corazones": {
+    "titulo": "atrapa 10 corazones",
+    "texto": "tócalos antes de que se escapen 💕 (el osito vale doble)",
+    "objetivo": 10
   }
 }

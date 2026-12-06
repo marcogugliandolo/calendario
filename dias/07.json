@@ -3,11 +3,9 @@
   "vale": {
     "texto": "una ruta por un sitio bonito de Galicia que tú elijas, con comida incluida"
   },
-  "acertijo": {
-    "pregunta": "Aquí llueve mucho, hay pulpo, empanada y meigas, y es nuestra tierra. ¿Qué es?",
-    "respuestas": [
-      "Galicia"
-    ],
-    "pista": "dicen que las meigas haberlas, hailas"
+  "vuelo": {
+    "titulo": "el osito volador",
+    "texto": "toca para que vuele y pasa 6 bastones de caramelo 🍭",
+    "objetivo": 6
   }
 }

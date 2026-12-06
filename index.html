@@ -313,7 +313,9 @@
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
   #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
-  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden]{display:none}
+  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden]{display:none}
+  #flwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
+  #fl{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
   #htwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#fff7f9,#ffe4eb);box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
   #ht{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
   .htcount{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);color:var(--red);font-family:'Caveat',cursive;font-size:1.3rem;font-weight:600;padding:2px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(201,58,88,.2);pointer-events:none}
@@ -472,6 +474,7 @@
     <div id="mzwrap" hidden><canvas id="mz"></canvas></div>
     <div id="scwrap" hidden><canvas id="scbase"></canvas><canvas id="sctop"></canvas></div>
     <div id="pzwrap" hidden></div>
+    <div id="flwrap" hidden><canvas id="fl"></canvas></div>
     <div id="htwrap" hidden><canvas id="ht"></canvas><div class="htcount" id="htcount"></div></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
@@ -685,7 +688,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones) && !read("acertijo-"+d)){ (DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo) && !read("acertijo-"+d)){ (DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -700,7 +703,7 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
-function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT);
+function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT);
   $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); clearTimeout(PZ.hintT); clearTimeout(PZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; PZ.active=mode==="puzzle"; $("rdhint").textContent="una pista"; }
 function showRiddle(d, done){
   riddleMode(false);
@@ -719,10 +722,101 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
 $("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; };
+
+/* ---------- Osito volador ---------- */
+const FL = { active:false };
+function showFly(d, done){
+  const V=DIA[d].vuelo; rdDone=done; rdDay=d; riddleMode("fly");
+  $("rdk").textContent = `reto del día ${d}`; $("rdq").textContent = V.titulo || "ayuda al osito a volar";
+  $("rdmsg").textContent = V.texto || "toca para que vuele"; $("rdhint").hidden=true; $("rdgive").hidden=true;
+  const w=Math.floor(Math.min(window.innerWidth*0.92,400)-48), h=Math.floor(Math.min(w*1.3, window.innerHeight*0.56)), dpr=window.devicePixelRatio||1, cv=$("fl");
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+"px"; cv.style.height=h+"px"; $("flwrap").style.width=w+"px"; $("flwrap").style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); const k=h/420;
+  Object.assign(FL,{w,h,k,ctx,goal:V.objetivo||6,done:false,last:performance.now(),t:0,rnd:mulberry(d*2027),
+    snow:Array.from({length:40},(_,i)=>({x:Math.random()*w,y:Math.random()*h,r:.8+Math.random()*1.8,v:10+Math.random()*25}))});
+  flReset(true); mzBear(); $("riddle").classList.add("show");
+  FL.giveT=setTimeout(()=>{ if(FL.active && !FL.done) $("rdgive").hidden=false; }, 75000);
+  requestAnimationFrame(flLoop);
+}
+function flReset(first){ const {w,h}=FL;
+  Object.assign(FL,{state:"ready",y:h*.45,vy:0,x:w*.28,lives:3,passed:0,pipes:[],parts:FL.parts||[],inv:0,nextX:w+40,msgT:first?0:1.6,msg:first?"":"¡otra vez! 💪"}); }
+function flSpawn(){ const {w,h,k,rnd}=FL, gap=Math.max(118,150*k), cy=h*(.3+rnd()*.38);
+  FL.pipes.push({x:FL.nextX, top:cy-gap/2, bot:cy+gap/2, wpx:Math.max(40,46*k), passed:false, heart:true}); FL.nextX+=Math.max(170,200*k); }
+function flFlap(){ if(FL.done) return; ac();
+  if(FL.state==="ready"){ FL.state="play"; FL.pipes=[]; FL.nextX=FL.w+30; }
+  if(FL.state==="play"){ FL.vy=-285*FL.k; const c=ac(); if(c) tone(520,c.currentTime,.12,.04,"sine"); }
+}
+function flHit(){ FL.lives--; FL.inv=1.3; const c=ac(); if(c) tone(180,c.currentTime,.3,.08,"sawtooth"); try{ navigator.vibrate && navigator.vibrate(60) }catch(e){}
+  for(let i=0;i<14;i++){ const a=Math.random()*6.28, v=60+Math.random()*120; FL.parts.push({x:FL.x,y:FL.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.6,s:2+Math.random()*2,c:"#c4a07a"}); }
+  if(FL.lives<=0){ flReset(false); } else { FL.vy=-200*FL.k; } }
+function flCandy(c,x,y,wp,hp,top){ // bastón de caramelo
+  c.save(); c.beginPath(); c.rect(x,y,wp,hp); c.clip(); c.fillStyle="#fff"; c.fillRect(x,y,wp,hp);
+  c.fillStyle="#e4536f"; for(let s=-hp;s<hp+wp*2;s+=22){ c.beginPath(); c.moveTo(x,y+s); c.lineTo(x+wp,y+s-wp*.7); c.lineTo(x+wp,y+s-wp*.7+11); c.lineTo(x,y+s+11); c.fill(); }
+  c.restore(); c.strokeStyle="rgba(168,32,63,.35)"; c.lineWidth=2; c.strokeRect(x,y,wp,hp);
+  const capY= top? y+hp-14 : y; c.fillStyle="#d7263d"; c.beginPath(); c.roundRect ? c.roundRect(x-5,capY,wp+10,14,6) : c.rect(x-5,capY,wp+10,14); c.fill();
+}
+function flLoop(t){
+  if(!FL.active) return; const dt=Math.min(.033,(t-FL.last)/1000); FL.last=t; FL.t+=dt; const {ctx,w,h,k}=FL;
+  // fondo
+  const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,"#ffe9f0"); g.addColorStop(1,"#ffc9d8"); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  for(const s of FL.snow){ s.y+=s.v*dt; s.x-=(FL.state==="play"?30:8)*dt; if(s.y>h) s.y=-4; if(s.x<-4) s.x=w+4; ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7); ctx.fill(); }
+  ctx.fillStyle="rgba(255,255,255,.55)"; for(let i=0;i<3;i++){ const cx=((i*w*.45 - FL.t*12)%(w*1.35)+w*1.35)%(w*1.35)-w*.2; ctx.beginPath(); ctx.ellipse(cx,h*(.18+i*.13),34,12,0,0,7); ctx.ellipse(cx+24,h*(.18+i*.13)-6,22,10,0,0,7); ctx.fill(); }
+  const groundY=h-22; ctx.fillStyle="#fff"; ctx.fillRect(0,groundY,w,22); ctx.fillStyle="#f6b8c6"; ctx.fillRect(0,groundY,w,3);
+  // física
+  if(FL.state==="ready"){ FL.y=h*.45+Math.sin(FL.t*3)*8; }
+  else if(!FL.done){
+    FL.vy+=880*k*dt; FL.y+=FL.vy*dt; if(FL.y<14){ FL.y=14; FL.vy=0; }
+    const sp=118*k; for(const p of FL.pipes) p.x-=sp*dt; FL.nextX-=sp*dt;
+    while(FL.nextX < w+60) flSpawn();
+    FL.pipes=FL.pipes.filter(p=>p.x>-p.wpx-10);
+    if(FL.inv>0) FL.inv-=dt;
+    const r=14*Math.max(.9,k);
+    for(const p of FL.pipes){
+      if(p.heart && Math.abs(FL.x-(p.x+p.wpx/2))<r+10 && Math.abs(FL.y-(p.top+p.bot)/2)<r+12){ p.heart=false; const c=ac(); if(c) tone(1046,c.currentTime,.18,.04,"triangle");
+        for(let i=0;i<10;i++){ const a=Math.random()*6.28; FL.parts.push({x:p.x+p.wpx/2,y:(p.top+p.bot)/2,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,s:2.2,c:"#e4536f"}); } }
+      if(!p.passed && p.x+p.wpx < FL.x-r){ p.passed=true; FL.passed++; const c=ac(); if(c) tone(784+FL.passed*60,c.currentTime,.2,.05,"triangle");
+        if(FL.passed>=FL.goal){ flWin(); } }
+      if(FL.inv<=0 && FL.x+r>p.x && FL.x-r<p.x+p.wpx && (FL.y-r<p.top || FL.y+r>p.bot)) flHit();
+    }
+    if(FL.y+r>groundY){ FL.y=groundY-r; if(FL.inv<=0) flHit(); else FL.vy=-200*k; }
+  }
+  // bastones y corazones
+  for(const p of FL.pipes){ flCandy(ctx,p.x,-4,p.wpx,p.top+4,true); flCandy(ctx,p.x,p.bot,p.wpx,groundY-p.bot,false);
+    if(p.heart){ const hy=(p.top+p.bot)/2, hs=16+Math.sin(FL.t*5)*1.5; ctx.fillStyle="#d7263d"; heartPath(ctx,p.x+p.wpx/2,hy-hs*.45,hs); ctx.fill(); } }
+  // partículas
+  for(const p of FL.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; p.life-=dt; ctx.globalAlpha=Math.max(0,p.life/.6); ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill(); }
+  ctx.globalAlpha=1; FL.parts=FL.parts.filter(p=>p.life>0);
+  // osito
+  const bi=mzBear(), s=40*Math.max(.9,k), rot=Math.max(-.45,Math.min(.6,FL.vy/(600*k)));
+  if(!(FL.inv>0 && Math.floor(FL.t*12)%2)){ ctx.save(); ctx.translate(FL.x,FL.y); ctx.rotate(FL.state==="play"?rot:0);
+    ctx.fillStyle="rgba(255,255,255,.9)"; const flap=Math.sin(FL.t*(FL.vy<0?30:12))*5;
+    ctx.beginPath(); ctx.ellipse(-s*.42,-2+flap,11,6,-.5,0,7); ctx.ellipse(s*.42,-2+flap,11,6,.5,0,7); ctx.fill();
+    if(bi.complete&&bi.naturalWidth) ctx.drawImage(bi,-s/2,-s/2,s,s); ctx.restore(); }
+  // marcador
+  ctx.font=`600 ${Math.round(20*Math.max(.9,k))}px Caveat, cursive`; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle="rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w/2-42,8,84,28,14) : ctx.rect(w/2-42,8,84,28); ctx.fill();
+  ctx.fillStyle="#d7263d"; ctx.fillText(`${Math.min(FL.passed,FL.goal)} / ${FL.goal} 🍭`.replace(" 🍭",""),w/2,22);
+  ctx.textAlign="left"; ctx.fillStyle="#d7263d"; for(let i=0;i<3;i++){ ctx.globalAlpha=i<FL.lives?1:.22; heartPath(ctx,12+i*20,13,15); ctx.fill(); } ctx.globalAlpha=1;
+  if(FL.state==="ready" && !FL.done){ ctx.textAlign="center"; ctx.fillStyle="rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w/2-90,h*.62,180,40,20) : ctx.rect(w/2-90,h*.62,180,40); ctx.fill();
+    ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(22*Math.max(.9,k))}px Caveat, cursive`; ctx.fillText(FL.msgT>0? FL.msg : "toca para volar ✨", w/2, h*.62+20); }
+  if(FL.msgT>0) FL.msgT-=dt;
+  requestAnimationFrame(flLoop);
+}
+function flWin(msg){
+  if(FL.done) return; FL.done=true; clearTimeout(FL.giveT); $("rdgive").hidden=true; store("acertijo-"+rdDay,"1");
+  for(let i=0;i<40;i++){ const a=Math.random()*6.28, v=80+Math.random()*200; FL.parts.push({x:FL.x,y:FL.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:.9,s:2+Math.random()*3,c:["#e4536f","#f08aa6","#d7263d","#ffd1dc"][i%4]}); }
+  const card=$("rdcard"); $("rdmsg").textContent = msg || "¡lo has conseguido! ♡"; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound(); bell();
+  try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+  setTimeout(()=>{ closeRiddle(); FL.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, msg? 2000 : 1600);
+}
+(function(){ const cv=$("fl");
+  cv.addEventListener("pointerdown", e=>{ e.preventDefault(); flFlap(); });
+  cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+})();
 
 /* ---------- Atrapa corazones ---------- */
 const HT = { active:false };

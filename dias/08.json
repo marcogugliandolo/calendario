@@ -1,8 +1,9 @@
 {
   "texto": "Me encanta recorrer todos los sitios contigo. Caminaría contigo al fin del mundo, hasta por un matcha 🍵💚",
   "vale": {
-    "texto": "una sesión de fotos tuya: yo de fotógrafo todo el tiempo que quieras",
-    "nota": "sin protestar por repetir"
+    "titulo": "vale por",
+    "texto": "ser tu chófer en todos nuestros viajes de 2027: yo conduzco, tú pones la música y te echas la siesta 🚗🎶",
+    "caduca": "2027-12-31"
   },
   "gatapulta": {
     "titulo": "los gatos al ataque 🐱",

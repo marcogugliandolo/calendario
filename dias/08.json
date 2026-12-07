@@ -1,19 +1,12 @@
 {
-  "texto": "Esa ruta en la que dijiste que era 'un paseo'. Casi me muero subiendo, pero las vistas (y tú) lo compensaron.",
+  "texto": "Me encanta recorrer todos los sitios contigo. Caminaría contigo al fin del mundo, hasta por un matcha 🍵💚",
   "vale": {
     "texto": "una sesión de fotos tuya: yo de fotógrafo todo el tiempo que quieras",
     "nota": "sin protestar por repetir"
   },
-  "acertijo": {
-    "pregunta": "Tengo un ojo pero no veo, guardo momentos para siempre y siempre me pides que repita. ¿Qué soy?",
-    "respuestas": [
-      "cámara",
-      "camara",
-      "cámara de fotos",
-      "móvil",
-      "movil",
-      "foto"
-    ],
-    "pista": "clic"
+  "gatapulta": {
+    "titulo": "los gatos al ataque 🐱",
+    "texto": "estira al gato hacia atrás y suelta: tira los 3 ovillos 🧶",
+    "objetivo": 3
   }
 }

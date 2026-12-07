@@ -313,7 +313,9 @@
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
   #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
-  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden]{display:none}
+  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden]{display:none}
+  #slwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
+  #sl{display:block;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
   #flwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
   #fl{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
   #htwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#fff7f9,#ffe4eb);box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
@@ -475,6 +477,7 @@
     <div id="scwrap" hidden><canvas id="scbase"></canvas><canvas id="sctop"></canvas></div>
     <div id="pzwrap" hidden></div>
     <div id="flwrap" hidden><canvas id="fl"></canvas></div>
+    <div id="slwrap" hidden><canvas id="sl"></canvas></div>
     <div id="htwrap" hidden><canvas id="ht"></canvas><div class="htcount" id="htcount"></div></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
@@ -688,7 +691,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo) && !read("acertijo-"+d)){ (DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta) && !read("acertijo-"+d)){ (DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -703,7 +706,7 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
-function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT);
+function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT);
   $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); clearTimeout(PZ.hintT); clearTimeout(PZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; PZ.active=mode==="puzzle"; $("rdhint").textContent="una pista"; }
 function showRiddle(d, done){
   riddleMode(false);
@@ -722,10 +725,138 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
 $("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; };
+
+/* ---------- Gatapulta (Angry Birds con Duki y Pixi) ---------- */
+const SL = { active:false };
+function loadMatter(){ return window.Matter ? Promise.resolve() : new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="js/matter.min.js"; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+const CATIMG = {};
+function catImg(kind){ if(CATIMG[kind]) return CATIMG[kind];
+  const col = kind==="tabby" ? "#8f8276" : "#2b2233";
+  const svg = catSVG("x",kind).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\(--c\)/g,col).replace(/var\(--rose\)/g,"#f6b8c6");
+  const im=new Image(); im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); CATIMG[kind]=im; return im; }
+async function showSling(d, done){
+  const G=DIA[d].gatapulta; rdDone=done; rdDay=d; riddleMode("sling");
+  $("rdk").textContent = `reto del día ${d}`; $("rdq").textContent = G.titulo || "los gatos al ataque";
+  $("rdmsg").textContent = "cargando a los gatos…"; $("rdhint").hidden=true; $("rdgive").hidden=true;
+  const w=Math.floor(Math.min(window.innerWidth*0.92,400)-48), h=Math.floor(Math.min(w*1.15, window.innerHeight*0.5)), dpr=window.devicePixelRatio||1, cv=$("sl");
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+"px"; cv.style.height=h+"px"; $("slwrap").style.width=w+"px"; $("slwrap").style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  $("riddle").classList.add("show"); catImg("tabby"); catImg("tuxedo");
+  try{ await loadMatter(); }catch(e){ $("rdmsg").textContent="no se ha podido cargar el juego 😿"; $("rdgive").hidden=false; return; }
+  if(!SL.active) return;
+  $("rdmsg").textContent = G.texto || "estira hacia atrás y suelta";
+  const M=Matter, S=w/320, groundY=h-24;
+  const engine=M.Engine.create(); engine.gravity.y=1;
+  const ground=M.Bodies.rectangle(w/2, groundY+30, w*4, 60, {isStatic:true, friction:.9, label:"ground"});
+  M.Composite.add(engine.world, ground);
+  const bs=Math.round(28*S), boxes=[], targets=[];
+  const box=(x,y,ww,hh,lbl)=>{ const b=M.Bodies.rectangle(x,y,ww,hh,{friction:.8,density:.0016,restitution:.05,label:lbl||"box"}); boxes.push(b); return b; };
+  const x0=w*.62, x1=x0+bs*2.1;
+  box(x0,groundY-bs*.5,bs,bs); box(x0,groundY-bs*1.5,bs,bs);
+  box(x1,groundY-bs*.5,bs,bs); box(x1,groundY-bs*1.5,bs,bs);
+  box((x0+x1)/2,groundY-bs*2-4,(x1-x0)+bs*1.1,8,"plank");
+  const xr=Math.min(w-bs*.7, x1+bs*1.35); box(xr,groundY-bs*.5,bs,bs);
+  const yarn=(x,y)=>{ const t=M.Bodies.circle(x,y,Math.round(11*S),{friction:.6,density:.0012,restitution:.2,label:"yarn"}); t.col=["#e4536f","#f08aa6","#c93a58"][targets.length%3]; targets.push(t); return t; };
+  yarn((x0+x1)/2, groundY-bs*2-8-11*S); yarn((x0+x1)/2, groundY-11*S); yarn(xr, groundY-bs-11*S);
+  M.Composite.add(engine.world, [...boxes, ...targets]);
+  Object.assign(SL,{w,h,S,ctx,M,engine,groundY,boxes,targets,anchor:{x:Math.round(62*S),y:groundY-Math.round(70*S)},cat:null,kindIdx:0,state:"aim",drag:null,shotT:0,
+    got:0,goal:G.objetivo||targets.length,done:false,parts:[],last:performance.now(),settle:.6,shots:0});
+  M.Events.on(engine,"collisionStart",ev=>{ if(SL.settle>0) return;
+    for(const p of ev.pairs){ for(const [a,b] of [[p.bodyA,p.bodyB],[p.bodyB,p.bodyA]]){
+      if(a.label!=="yarn" || a.popped) continue;
+      const rel=Math.hypot(a.velocity.x-b.velocity.x, a.velocity.y-b.velocity.y);
+      if(b.label==="cat" || rel>2.2 || (b.label==="ground" && a.speed>1.2)) slPop(a); } } });
+  slNewCat();
+  SL.giveT=setTimeout(()=>{ if(SL.active && !SL.done) $("rdgive").hidden=false; }, 75000);
+  requestAnimationFrame(slLoop);
+}
+function slNewCat(){ const {M,engine,anchor,S}=SL; if(SL.cat) M.Composite.remove(engine.world,SL.cat);
+  const kind = SL.kindIdx++ % 2 ? "tuxedo" : "tabby";
+  const c=M.Bodies.circle(anchor.x,anchor.y,Math.round(15*S),{density:.006,restitution:.3,friction:.5,frictionAir:.004,label:"cat"}); M.Body.setStatic(c,true); c.kind=kind;
+  M.Composite.add(engine.world,c); SL.cat=c; SL.state="aim"; SL.shotT=0; }
+function slPop(t){ if(t.popped) return; t.popped=true; SL.M.Composite.remove(SL.engine.world,t); SL.got++;
+  for(let i=0;i<18;i++){ const a=Math.random()*6.28, v=60+Math.random()*120; SL.parts.push({x:t.position.x,y:t.position.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:.8,s:2+Math.random()*2.5,c:t.col}); }
+  SL.parts.push({x:t.position.x,y:t.position.y-12,vx:0,vy:-50,life:.9,s:20,c:"#d7263d",t:"¡miau!"});
+  const c=ac(); if(c){ tone(660,c.currentTime,.15,.05,"triangle"); tone(990,c.currentTime+.08,.2,.05,"triangle"); }
+  try{ navigator.vibrate && navigator.vibrate([15,30,15]) }catch(e){}
+  if(SL.got>=SL.goal) setTimeout(()=>slWin(),500);
+}
+function slLoop(t){
+  if(!SL.active) return; const dt=Math.min(.033,(t-SL.last)/1000); SL.last=t; const {ctx,w,h,M,engine,anchor,groundY,S}=SL;
+  M.Engine.update(engine, 1000/60); if(SL.settle>0) SL.settle-=dt;
+  for(const tg of SL.targets) if(!tg.popped && (tg.position.y>h+40 || tg.position.x>w+40 || tg.position.x<-40)) slPop(tg);
+  if(SL.state==="fly"){ SL.shotT+=dt; const c=SL.cat, out=c.position.x>w+60||c.position.x<-60||c.position.y>h+60;
+    if(!SL.done && (out || (SL.shotT>2.5 && c.speed<.25) || SL.shotT>6)) slNewCat(); }
+  // fondo
+  const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,"#ffe9f0"); g.addColorStop(1,"#ffd0dc"); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle="rgba(255,255,255,.6)"; ctx.beginPath(); ctx.ellipse(w*.25,h*.18,36*S,12*S,0,0,7); ctx.ellipse(w*.25+26*S,h*.18-7*S,22*S,10*S,0,0,7); ctx.ellipse(w*.72,h*.1,28*S,10*S,0,0,7); ctx.fill();
+  ctx.fillStyle="#f6b8c6"; ctx.beginPath(); ctx.ellipse(w*.8,groundY+6,w*.5,46*S,0,Math.PI,0); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.fillRect(0,groundY,w,h-groundY); ctx.fillStyle="#f08aa6"; ctx.fillRect(0,groundY,w,3);
+  // tirachinas (detrás)
+  const ax=anchor.x, ay=anchor.y, wood="#9b6a3c";
+  ctx.strokeStyle=wood; ctx.lineCap="round"; ctx.lineWidth=7*S; ctx.beginPath(); ctx.moveTo(ax,groundY); ctx.lineTo(ax,ay+22*S); ctx.stroke();
+  ctx.lineWidth=6*S; ctx.beginPath(); ctx.moveTo(ax,ay+24*S); ctx.lineTo(ax-12*S,ay-6*S); ctx.moveTo(ax,ay+24*S); ctx.lineTo(ax+12*S,ay-6*S); ctx.stroke();
+  const c=SL.cat, cp=c.position;
+  if(SL.state==="aim"){ ctx.strokeStyle="#7a2232"; ctx.lineWidth=3*S; ctx.beginPath(); ctx.moveTo(ax+12*S,ay-6*S); ctx.lineTo(cp.x,cp.y); ctx.stroke(); }
+  // trayectoria
+  if(SL.drag){ const v=slLaunchVel(); let px=cp.x, py=cp.y, vx=v.x, vy=v.y; const gstep=engine.gravity.y*.001*(1000/60)**2;
+    ctx.fillStyle="rgba(215,38,61,.55)"; for(let i=1;i<=30;i++){ px+=vx; py+=vy; vy+=gstep; if(i%3===0){ ctx.beginPath(); ctx.arc(px,py,Math.max(1.2,3.2-i*.07)*S,0,7); ctx.fill(); } } }
+  // cajas
+  for(const b of SL.boxes){ ctx.save(); ctx.translate(b.position.x,b.position.y); ctx.rotate(b.angle);
+    const ww=b.bounds.max.x-b.bounds.min.x, v=b.vertices; const bw=Math.hypot(v[1].x-v[0].x,v[1].y-v[0].y), bh=Math.hypot(v[2].x-v[1].x,v[2].y-v[1].y);
+    if(b.label==="plank"){ ctx.fillStyle="#b07b4b"; ctx.fillRect(-bw/2,-bh/2,bw,bh); ctx.fillStyle="rgba(0,0,0,.12)"; ctx.fillRect(-bw/2,bh/2-2,bw,2); }
+    else { ctx.fillStyle="#d9a46c"; ctx.fillRect(-bw/2,-bh/2,bw,bh); ctx.strokeStyle="#b98450"; ctx.lineWidth=1.5; ctx.strokeRect(-bw/2+.75,-bh/2+.75,bw-1.5,bh-1.5);
+      ctx.fillStyle="#f3d6b4"; ctx.fillRect(-bw/2,-3*S,bw,6*S); ctx.fillStyle="#d7263d"; ctx.font=`${Math.round(10*S)}px serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("♥",0,bh*.28); }
+    ctx.restore(); }
+  // ovillos
+  for(const tg of SL.targets){ if(tg.popped) continue; const r=tg.circleRadius; ctx.save(); ctx.translate(tg.position.x,tg.position.y); ctx.rotate(tg.angle);
+    ctx.fillStyle=tg.col; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill(); ctx.strokeStyle="rgba(255,255,255,.7)"; ctx.lineWidth=1.3;
+    for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.ellipse(0,0,r*.95,r*(.25+Math.abs(i)*.15),i*.5,0,7); ctx.stroke(); }
+    ctx.restore(); ctx.strokeStyle=tg.col; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(tg.position.x+r*.7,tg.position.y+r*.6); ctx.quadraticCurveTo(tg.position.x+r*1.6,tg.position.y+r*1.4,tg.position.x+r*2.2,tg.position.y+r*.9); ctx.stroke(); }
+  // gato
+  { const im=catImg(c.kind), s=c.circleRadius*2.5; ctx.save(); ctx.translate(cp.x,cp.y); ctx.rotate(SL.state==="fly"?c.angle:0);
+    if(im.complete&&im.naturalWidth) ctx.drawImage(im,-s/2,-s*.56,s,s*.9); ctx.restore(); }
+  if(SL.state==="aim"){ ctx.strokeStyle="#7a2232"; ctx.lineWidth=3*S; ctx.beginPath(); ctx.moveTo(ax-12*S,ay-6*S); ctx.lineTo(cp.x,cp.y); ctx.stroke(); }
+  // partículas
+  for(const p of SL.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=260*dt; p.life-=dt; ctx.globalAlpha=Math.max(0,p.life/.8); ctx.fillStyle=p.c;
+    if(p.t){ ctx.font=`600 ${p.s}px Caveat, cursive`; ctx.textAlign="center"; ctx.fillText(p.t,p.x,p.y); } else { ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill(); } }
+  ctx.globalAlpha=1; SL.parts=SL.parts.filter(p=>p.life>0);
+  // marcador
+  ctx.font=`600 ${Math.round(19*S)}px Caveat, cursive`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle="rgba(255,255,255,.92)";
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w/2-48*S,8,96*S,26*S,13*S) : ctx.rect(w/2-48*S,8,96*S,26*S); ctx.fill();
+  ctx.fillStyle="#d7263d"; ctx.fillText(`ovillos ${Math.min(SL.got,SL.goal)} / ${SL.goal}`,w/2,8+13*S);
+  if(SL.shots===0 && SL.state==="aim" && !SL.drag){ ctx.fillStyle="rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(ax+24*S,ay-44*S,118*S,26*S,13*S) : ctx.rect(ax+24*S,ay-44*S,118*S,26*S); ctx.fill();
+    ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(16*S)}px Caveat, cursive`; ctx.fillText("← estira y suelta", ax+83*S, ay-31*S); }
+  requestAnimationFrame(slLoop);
+}
+function slLaunchVel(){ const {anchor,cat}=SL, k=.145; return {x:(anchor.x-cat.position.x)*k, y:(anchor.y-cat.position.y)*k}; }
+function slWin(msg){
+  if(SL.done) return; SL.done=true; clearTimeout(SL.giveT); $("rdgive").hidden=true; store("acertijo-"+rdDay,"1");
+  for(let i=0;i<40;i++){ const a=Math.random()*6.28, v=80+Math.random()*200; SL.parts.push({x:SL.w*.7,y:SL.h*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:.9,s:2+Math.random()*3,c:["#e4536f","#f08aa6","#d7263d","#ffd1dc"][i%4]}); }
+  const card=$("rdcard"); $("rdmsg").textContent = msg || "¡ni un ovillo en pie! 🐾"; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound(); bell();
+  try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+  setTimeout(()=>{ closeRiddle(); SL.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, msg? 2000 : 1700);
+}
+function slGiveUp(){ if(SL.done) return; if(!SL.targets){ slWin("te lo he abierto yo… pero me debes un beso"); return; }
+  SL.targets.filter(t=>!t.popped).forEach((t,i)=>setTimeout(()=>slPop(t), i*300)); setTimeout(()=>{ if(!SL.done) slWin("los gatos lo han hecho por ti… pero me debes un beso"); }, 1200); }
+(function(){ const cv=$("sl");
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; };
+  cv.addEventListener("pointerdown", e=>{ if(!SL.engine || SL.state!=="aim" || SL.done) return; e.preventDefault(); ac(); const p=pos(e);
+    if(Math.hypot(p.x-SL.anchor.x,p.y-SL.anchor.y) < 70*SL.S){ SL.drag=true; try{ cv.setPointerCapture(e.pointerId); }catch(x){} slDragTo(p); } });
+  cv.addEventListener("pointermove", e=>{ if(!SL.drag) return; e.preventDefault(); slDragTo(pos(e)); });
+  const up=()=>{ if(!SL.drag) return; SL.drag=false; const {M,cat,anchor}=SL, d=Math.hypot(cat.position.x-anchor.x,cat.position.y-anchor.y);
+    if(d<12*SL.S){ M.Body.setPosition(cat,anchor); return; }
+    const v=slLaunchVel(); M.Body.setStatic(cat,false); M.Body.setVelocity(cat,v); M.Body.setAngularVelocity(cat,(Math.random()-.5)*.2);
+    SL.state="fly"; SL.shots++; const c=ac(); if(c) tone(300,c.currentTime,.18,.06,"triangle"); try{ navigator.vibrate && navigator.vibrate(20) }catch(x){} };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+})();
+function slDragTo(p){ const {anchor,M,cat,S}=SL; let dx=p.x-anchor.x, dy=p.y-anchor.y; const L=Math.hypot(dx,dy), max=72*S; if(L>max){ dx*=max/L; dy*=max/L; }
+  if(dx>10*S) dx=10*S; M.Body.setPosition(cat,{x:anchor.x+dx,y:anchor.y+dy}); }
 
 /* ---------- Osito volador ---------- */
 const FL = { active:false };

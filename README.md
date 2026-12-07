@@ -20,3 +20,4 @@
 - Puzle con la foto del día: `dias/NN.json` → `"puzle": {"titulo": "...", "texto": "...", "piezas": 3}`. Se tocan dos piezas para intercambiarlas; a los 12 s aparece «ver la foto» y al minuto «me rindo».
 - Atrapa corazones: `dias/NN.json` → `"corazones": {"titulo": "...", "texto": "...", "objetivo": 10}`. Caen corazones (y a veces el osito, que vale doble); al minuto aparece «me rindo».
 - Osito volador: `dias/NN.json` → `"vuelo": {"titulo": "...", "texto": "...", "objetivo": 6}`. Se toca para aletear y pasar entre bastones de caramelo; 3 vidas, y si se pierden se reinicia. A los 75 s aparece «me rindo».
+- Gatapulta (Angry Birds con Duki y Pixi): `dias/NN.json` → `"gatapulta": {"titulo": "...", "texto": "...", "objetivo": 3}`. Usa `js/matter.min.js` (Matter.js 0.20, MIT). A los 75 s aparece «me rindo».

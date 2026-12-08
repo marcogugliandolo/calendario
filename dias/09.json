@@ -3,11 +3,8 @@
   "vale": {
     "texto": "una cena hecha por mí, con postre. y tú no friegas"
   },
-  "acertijo": {
-    "pregunta": "Tengo cuatro patas y no ando; encima de mí cenamos los dos. ¿Qué soy?",
-    "respuestas": [
-      "mesa"
-    ],
-    "pista": "se pone con mantel"
+  "cuerda": {
+    "titulo": "el osito quiere su bombón 🍫",
+    "texto": "desliza el dedo por la cuerda para cortarla ✂️"
   }
 }

@@ -21,3 +21,4 @@
 - Atrapa corazones: `dias/NN.json` → `"corazones": {"titulo": "...", "texto": "...", "objetivo": 10}`. Caen corazones (y a veces el osito, que vale doble); al minuto aparece «me rindo».
 - Osito volador: `dias/NN.json` → `"vuelo": {"titulo": "...", "texto": "...", "objetivo": 6}`. Se toca para aletear y pasar entre bastones de caramelo; 3 vidas, y si se pierden se reinicia. A los 75 s aparece «me rindo».
 - Gatapulta (Angry Birds con Duki y Pixi): `dias/NN.json` → `"gatapulta": {"titulo": "...", "texto": "...", "objetivo": 3}`. Usa `js/matter.min.js` (Matter.js 0.20, MIT). A los 75 s aparece «me rindo».
+- Corta la cuerda (el osito Marco quiere su bombón): `dias/NN.json` → `"cuerda": {"titulo": "...", "texto": "..."}`. 3 niveles: cortar, balanceo con dos cuerdas y burbuja con Duki y Pixi soplando. Corazones opcionales, botón ↻ para repetir nivel, pista tras el primer fallo y «me rindo» a los 100 s.

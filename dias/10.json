@@ -3,12 +3,8 @@
   "vale": {
     "texto": "una noche italiana: pizza, pasta y tiramisú"
   },
-  "acertijo": {
-    "pregunta": "Redonda, con tomate y queso, viene en una caja cuadrada y se come en triángulos. ¿Qué es?",
-    "respuestas": [
-      "pizza",
-      "una pizza"
-    ],
-    "pista": "italiana de nacimiento"
+  "fusion": {
+    "titulo": "junta dos iguales… hasta llegar al osito 🧸",
+    "texto": "toca donde quieras soltarlo: si se juntan dos iguales, crecen 💕"
   }
 }

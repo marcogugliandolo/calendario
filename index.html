@@ -313,7 +313,9 @@
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
   #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
-  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden],#ctwrap[hidden],#mgwrap[hidden]{display:none}
+  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden],#ctwrap[hidden],#mgwrap[hidden],#rtwrap[hidden]{display:none}
+  #rtwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
+  #rt{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #mgwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
   #mg{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
   #ctwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
@@ -484,6 +486,7 @@
     <div id="slwrap" hidden><canvas id="sl"></canvas></div>
     <div id="ctwrap" hidden><canvas id="ct"></canvas></div>
     <div id="mgwrap" hidden><canvas id="mg"></canvas></div>
+    <div id="rtwrap" hidden><canvas id="rt"></canvas></div>
     <div id="htwrap" hidden><canvas id="ht"></canvas><div class="htcount" id="htcount"></div></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
@@ -697,7 +700,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta || DIA[d].cuerda || DIA[d].fusion) && !read("acertijo-"+d)){ (DIA[d].fusion ? showMerge : DIA[d].cuerda ? showRope : DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta || DIA[d].cuerda || DIA[d].fusion || DIA[d].ritmo) && !read("acertijo-"+d)){ (DIA[d].ritmo ? showRhythm : DIA[d].fusion ? showMerge : DIA[d].cuerda ? showRope : DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -712,7 +715,7 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
-function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT); $("ctwrap").hidden=mode!=="rope"; CT.active=mode==="rope"; clearTimeout(CT.giveT); $("mgwrap").hidden=mode!=="merge"; MG.active=mode==="merge"; clearTimeout(MG.giveT);
+function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT); $("ctwrap").hidden=mode!=="rope"; CT.active=mode==="rope"; clearTimeout(CT.giveT); $("mgwrap").hidden=mode!=="merge"; MG.active=mode==="merge"; clearTimeout(MG.giveT); $("rtwrap").hidden=mode!=="rhythm"; RT.active=mode==="rhythm"; clearTimeout(RT.giveT);
   $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); clearTimeout(PZ.hintT); clearTimeout(PZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; PZ.active=mode==="puzzle"; $("rdhint").textContent="una pista"; }
 function showRiddle(d, done){
   riddleMode(false);
@@ -730,11 +733,11 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   rdTries++; $("rdmsg").textContent = FALLOS[(rdTries-1) % FALLOS.length]; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
-$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } if(CT.active){ $("rdmsg").textContent = "pista: " + CT_NIVELES[CT.lvl].pista; return; } if(MG.active){ $("rdmsg").textContent = "pista: pon los grandes a un lado y suelta cada pieza justo encima de su pareja"; return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } if(CT.active){ ctGiveUp(); return; } if(MG.active){ mgGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } if(CT.active){ $("rdmsg").textContent = "pista: " + CT_NIVELES[CT.lvl].pista; return; } if(RT.active){ $("rdmsg").textContent = "pista: no mires arriba, mira las caras y toca justo cuando la nota las toque; cuenta 1, 2, 3, 4 con la música"; return; } if(MG.active){ $("rdmsg").textContent = "pista: pon los grandes a un lado y suelta cada pieza justo encima de su pareja"; return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } if(CT.active){ ctGiveUp(); return; } if(MG.active){ mgGiveUp(); return; } if(RT.active){ rtGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; CT.active=false; MG.active=false; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; CT.active=false; MG.active=false; RT.active=false; };
 
 /* ---------- Gatapulta (Angry Birds con Duki y Pixi) ---------- */
 const SL = { active:false };
@@ -1242,6 +1245,115 @@ function mgDraw(dt){
   cv.addEventListener("pointermove", e=>{ if(!MG.engine) return; if(MG.aim || e.pointerType==="mouse") MG.x=px(e); });
   const up=e=>{ if(!MG.aim) return; MG.aim=false; MG.x=px(e); mgDrop(); };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", ()=>{ MG.aim=false; });
+  cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+})();
+
+/* ---------- Ritmo (toca Jingle Bells con el osito y los gatos) ---------- */
+const RT = { active:false };
+const RT_CANCION = (()=>{ const FREQ={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99}, CARRIL={C:0,D:0,E:1,F:2,G:2};
+  const A="E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2";
+  const B="E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4";
+  let b=0; const notas=[]; for(const tk of (A+" "+B).split(" ")){ const n=tk[0], d=parseFloat(tk.slice(1)); notas.push({beat:b, lane:CARRIL[n], f:FREQ[n]}); b+=d; }
+  return {notas, beats:b}; })();
+const RT_BAJO=[130.81,130.81,130.81,130.81,174.61,130.81,146.83,196,130.81,130.81,130.81,130.81,174.61,130.81,196,130.81];
+const RT_CARAS=[6,4,5], RT_NOTAS=[1,3,0];
+function rtNow(){ return performance.now()/1000; }
+function showRhythm(d, done){
+  const R=DIA[d].ritmo; rdDone=done; rdDay=d; riddleMode("rhythm");
+  $("rdk").textContent = `reto del día ${d}`; $("rdq").textContent = R.titulo || "toca jingle bells con el osito y los gatos 🎶";
+  $("rdmsg").textContent = R.texto || "toca a cada uno cuando le llegue su nota (sube el volumen 🔊)"; $("rdhint").hidden=true; $("rdgive").hidden=true;
+  const w=Math.floor(Math.min(window.innerWidth*0.92,400)-48), h=Math.floor(Math.min(w*1.4, window.innerHeight*0.56)), dpr=window.devicePixelRatio||1, cv=$("rt");
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+"px"; cv.style.height=h+"px"; $("rtwrap").style.width=w+"px"; $("rtwrap").style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); const S=w/320;
+  const snow=[]; for(let i=0;i<34;i++) snow.push({x:Math.random()*w, y:Math.random()*h, s:(1+Math.random()*2.2)*S, v:(14+Math.random()*26)*S, p:Math.random()*6});
+  Object.assign(RT,{w,h,S,ctx,snow,state:"ready",done:false,parts:[],spb:60/112,hitY:h-Math.round(60*S),travel:1.7,last:performance.now(),tries:0,glow:[0,0,0],bounce:[0,0,0],best:0});
+  rtReset(); $("riddle").classList.add("show");
+  RT.giveT=setTimeout(()=>{ if(RT.active && !RT.done) $("rdgive").hidden=false; }, 100000);
+  requestAnimationFrame(rtLoop);
+}
+function rtReset(){ RT.notes=RT_CANCION.notas.map(n=>({...n, hit:0})); RT.hits=0; RT.perfect=0; RT.combo=0; RT.maxCombo=0; RT.sched=0; }
+function rtStart(){
+  const C=RT; rtReset(); C.tries++; C.state="play"; C.t0=rtNow()+.25; C.song0=C.t0+4*C.spb;
+  C.notes.forEach(n=>n.t=C.song0+n.beat*C.spb); C.end=C.song0+RT_CANCION.beats*C.spb;
+  $("rdmsg").textContent = "¡que suene! 🎶"; ac();
+}
+function rtSchedule(now){
+  const C=RT, c=ac(); if(!c) return; const total=4+RT_CANCION.beats;
+  while(C.sched<total){ const tb=C.t0+C.sched*C.spb; if(tb>now+.25) break;
+    const at=c.currentTime+Math.max(0,tb-now), k=C.sched;
+    if(k<4){ tone(k===3?1568:1175, at, .09, .05, "triangle"); }
+    else { const b=k-4, bar=Math.floor(b/4); if(b%2===0) tone(RT_BAJO[bar], at, C.spb*1.6, .07, "triangle"); else tone(2600, at, .035, .012, "square"); }
+    C.sched++; }
+}
+function rtTap(lane){
+  const C=RT, now=rtNow(); C.glow[lane]=1; C.bounce[lane]=1;
+  if(C.state!=="play") return;
+  let best=null, bd=1; for(const n of C.notes){ if(n.hit || n.lane!==lane) continue; const d=Math.abs(n.t-now); if(d<bd){ bd=d; best=n; } if(n.t>now+.3) break; }
+  const S=C.S, x=C.w/3*(lane+.5), c=ac();
+  if(best && bd<.17){ best.hit = bd<.07 ? 2 : 1; C.hits++; if(best.hit===2) C.perfect++; C.combo++; C.maxCombo=Math.max(C.maxCombo,C.combo);
+    if(c){ tone(best.f, c.currentTime, .55, .1, "triangle"); tone(best.f*2, c.currentTime, .3, .03, "sine"); }
+    const cols=["#8a4b33","#e4536f","#f08aa6"];
+    for(let i=0;i<10;i++){ const an=Math.random()*6.28, v=60+Math.random()*90; C.parts.push({x,y:C.hitY,vx:Math.cos(an)*v,vy:Math.sin(an)*v-60,life:.55,s:1.6+Math.random()*2,c:i%2?"#fff":cols[lane]}); }
+    C.parts.push({x,y:C.hitY-38*S,vx:0,vy:-30,life:.6,s:Math.round((best.hit===2?20:17)*S),c:best.hit===2?"#d7263d":"#c93a58",t:best.hit===2?"¡perfecto!":"¡bien!",air:true});
+  } else if(c) tone(220, c.currentTime, .08, .02, "sine");
+}
+function rtFinish(){
+  const C=RT, tot=C.notes.length, pct=C.hits/tot; C.best=Math.max(C.best,C.hits);
+  if(pct>=.6){ C.state="win"; C.done=true; clearTimeout(C.giveT); $("rdgive").hidden=true; $("rdhint").hidden=true; store("acertijo-"+rdDay,"1");
+    const card=$("rdcard"); $("rdmsg").textContent=`¡qué artista! ${C.hits} de ${tot} notas 🎶💕`; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound(); bell();
+    for(let i=0;i<40;i++){ const an=Math.random()*6.28, v=80+Math.random()*200; C.parts.push({x:C.w/2,y:C.h*.42,vx:Math.cos(an)*v,vy:Math.sin(an)*v-120,life:1.1,s:2+Math.random()*3,c:["#e4536f","#f08aa6","#d7263d","#fff"][i%4]}); }
+    try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+    setTimeout(()=>{ closeRiddle(); RT.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2600);
+  } else { C.state="fail"; $("rdmsg").textContent=`casi… ${C.hits} de ${tot} notas. ¡otra vez! 🎶`; if(C.tries>=2) $("rdhint").hidden=false; }
+}
+function rtGiveUp(){ const C=RT; if(C.done) return; C.done=true; C.state="win"; clearTimeout(C.giveT); store("acertijo-"+rdDay,"1");
+  $("rdmsg").textContent="el osito y los gatos te la tocan… pero me debes un beso"; $("rdgive").hidden=true;
+  setTimeout(()=>{ closeRiddle(); RT.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 1800); }
+function rtLoop(t){
+  if(!RT.active) return; const C=RT, dt=Math.min(.05,(t-C.last)/1000); C.last=t; const now=rtNow();
+  if(C.state==="play"){ rtSchedule(now);
+    for(const n of C.notes){ if(n.t>now) break; if(!n.hit && now-n.t>.17){ n.hit=-1; C.combo=0; } }
+    if(now>C.end+.9) rtFinish(); }
+  rtDraw(dt, now); requestAnimationFrame(rtLoop);
+}
+function rtDraw(dt, now){
+  const C=RT, {ctx,w,h,S,hitY}=C, lw=w/3;
+  const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,"#ffe3ec"); g.addColorStop(1,"#ffc9d8"); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  for(let i=0;i<3;i++){ ctx.fillStyle = i%2 ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.1)"; ctx.fillRect(i*lw,0,lw,h);
+    C.glow[i]=Math.max(0,C.glow[i]-dt*5); if(C.glow[i]>0){ const gg=ctx.createLinearGradient(0,hitY,0,hitY-h*.6); gg.addColorStop(0,`rgba(255,255,255,${.55*C.glow[i]})`); gg.addColorStop(1,"rgba(255,255,255,0)"); ctx.fillStyle=gg; ctx.fillRect(i*lw,0,lw,hitY); } }
+  ctx.strokeStyle="rgba(255,255,255,.7)"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(lw,0); ctx.lineTo(lw,h); ctx.moveTo(lw*2,0); ctx.lineTo(lw*2,h); ctx.stroke();
+  for(const f of C.snow){ f.y+=f.v*dt; f.x+=Math.sin(now*1.3+f.p)*8*S*dt; if(f.y>h+4){ f.y=-4; f.x=Math.random()*w; } ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(f.x,f.y,f.s,0,7); ctx.fill(); }
+  ctx.strokeStyle="rgba(215,38,61,.35)"; ctx.lineWidth=2*S; ctx.beginPath(); ctx.moveTo(0,hitY); ctx.lineTo(w,hitY); ctx.stroke();
+  // notas
+  if(C.state==="play"){ const sp=(hitY+20*S)/C.travel;
+    for(const n of C.notes){ const y=hitY-(n.t-now)*sp; if(y<-20*S) break; if(n.hit>0 || y>h+20*S) continue;
+      ctx.globalAlpha = n.hit<0 ? .35 : 1; ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(lw*(n.lane+.5),y,19*S,0,7); ctx.fill(); mgItem(ctx,RT_NOTAS[n.lane],lw*(n.lane+.5),y,16*S,0); ctx.globalAlpha=1; } }
+  // osito y gatos
+  for(let i=0;i<3;i++){ C.bounce[i]=Math.max(0,C.bounce[i]-dt*6); const x=lw*(i+.5), r=24*S*(1+.14*C.bounce[i]);
+    ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(x,hitY,28*S,0,7); ctx.fill(); ctx.strokeStyle="#f08aa6"; ctx.lineWidth=2*S; ctx.stroke();
+    mgItem(ctx,RT_CARAS[i],x,hitY+(i?2:3)*S,r*(i?.82:.78),0); }
+  // partículas
+  for(const p of C.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(!p.air) p.vy+=260*dt; p.life-=dt; ctx.globalAlpha=Math.max(0,Math.min(1,p.life/.5)); ctx.fillStyle=p.c;
+    if(p.t){ ctx.font=`600 ${p.s}px Caveat, cursive`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(p.t,p.x,p.y); } else { ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill(); } }
+  ctx.globalAlpha=1; C.parts=C.parts.filter(p=>p.life>0);
+  // marcador y progreso
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  if(C.state==="play"){ const pr=Math.max(0,Math.min(1,(now-C.song0)/(C.end-C.song0)));
+    ctx.fillStyle="rgba(255,255,255,.75)"; ctx.fillRect(16*S,10*S,w-32*S,5*S); ctx.fillStyle="#e4536f"; ctx.fillRect(16*S,10*S,(w-32*S)*pr,5*S);
+    ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(16*S)}px Caveat, cursive`; ctx.fillText(`♪ ${C.hits}/${C.notes.length}`,w/2,28*S);
+    if(C.combo>=5){ ctx.font=`600 ${Math.round(14*S)}px Caveat, cursive`; ctx.fillText(`¡racha de ${C.combo}!`,w/2,46*S); }
+    const k=Math.floor((now-C.t0)/C.spb); if(k>=0 && k<4){ const ph=((now-C.t0)/C.spb)%1; ctx.globalAlpha=1-ph*.6; ctx.font=`600 ${Math.round((54-ph*10)*S)}px Caveat, cursive`; ctx.fillText(k<3?String(3-k):"¡ya!",w/2,h*.4); ctx.globalAlpha=1; } }
+  if(C.state==="ready" || C.state==="fail"){ const bw=196*S, bh=(C.state==="fail"?82:96)*S, by=h*.36-bh/2;
+    ctx.fillStyle="rgba(255,255,255,.94)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w/2-bw/2,by,bw,bh,16*S) : ctx.rect(w/2-bw/2,by,bw,bh); ctx.fill();
+    ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(22*S)}px Caveat, cursive`;
+    if(C.state==="ready"){ ctx.fillText("toca para empezar 🎶",w/2,by+26*S); ctx.fillStyle="#7a4a57"; ctx.font=`600 ${Math.round(15*S)}px Caveat, cursive`;
+      ctx.fillText("cuando la nota llegue a su cara,",w/2,by+52*S); ctx.fillText("toca su carril",w/2,by+72*S); }
+    else { ctx.fillText(`${C.hits} de ${C.notes.length} notas`,w/2,by+28*S); ctx.fillStyle="#7a4a57"; ctx.font=`600 ${Math.round(16*S)}px Caveat, cursive`; ctx.fillText(`necesitas ${Math.ceil(C.notes.length*.6)} · toca para repetir`,w/2,by+56*S); } }
+}
+(function(){ const cv=$("rt");
+  cv.addEventListener("pointerdown", e=>{ if(!RT.active || RT.done || !RT.ctx) return; e.preventDefault(); ac();
+    if(RT.state==="ready" || RT.state==="fail"){ rtStart(); return; }
+    const r=cv.getBoundingClientRect(); rtTap(Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/(RT.w/3))))); });
   cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
 })();
 

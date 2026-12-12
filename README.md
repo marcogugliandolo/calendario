@@ -25,3 +25,4 @@
 - Fusión (tipo Suika: corazón → bombón → matcha → ovillo → Pixi → Duki → osito): `"fusion": {"titulo": "...", "texto": "..."}`. Usa Matter.js. Si se desborda, los gatos se comen unos cuantos; «me rindo» a los 120 s.
 - Ritmo (Jingle Bells, melodía de dominio público): `"ritmo": {"titulo": "...", "texto": "..."}`. Tres carriles (osito, Pixi, Duki); cada acierto toca su nota. Se gana con el 60 % de las notas; «me rindo» a los 100 s.
 - Torre de Lego (tipo Stack): `"torre": {"titulo": "...", "texto": "...", "pisos": 12}`. Las piezas van y vienen; al tocar se sueltan y lo que sobresale se cae. 3 vidas; al terminar se enciende el faro. «me rindo» a los 100 s.
+- Lanza besos (tipo Paper Toss): `"besos": {"titulo": "...", "texto": "...", "objetivo": 5}`. Se desliza hacia arriba para lanzar; el viento cambia en cada tiro y desde el 3.er beso el osito se mueve. Pista tras 3 fallos; «me rindo» a los 100 s.

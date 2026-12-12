@@ -3,11 +3,9 @@
   "vale": {
     "texto": "un plan sorpresa: yo lo organizo todo, tú solo te dejas llevar"
   },
-  "acertijo": {
-    "pregunta": "Cuanto más me escondes, más ilusión doy; si te lo cuento antes, me estropeo. ¿Qué soy?",
-    "respuestas": [
-      "sorpresa"
-    ],
-    "pista": "hoy no te digo nada…"
+  "besos": {
+    "titulo": "lánzale besos al osito… ¡ojo con el viento! 💋",
+    "texto": "desliza hacia arriba para lanzar un beso",
+    "objetivo": 5
   }
 }

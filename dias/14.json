@@ -3,12 +3,10 @@
   "vale": {
     "texto": "algo de Hello Kitty o de Snoopy que te guste. invito yo"
   },
-  "acertijo": {
-    "pregunta": "Es una gatita blanca con un lazo en la oreja y no tiene boca. ¿Quién es?",
-    "respuestas": [
-      "Hello Kitty",
-      "Kitty"
-    ],
-    "pista": "dice hello"
+  "flores": {
+    "titulo": "junta tres iguales y recoge flores para tu ramo 🌸",
+    "texto": "desliza una pieza hacia su vecina: con 3 iguales en línea, desaparecen",
+    "objetivo": 15,
+    "movimientos": 20
   }
 }

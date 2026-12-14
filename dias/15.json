@@ -3,11 +3,8 @@
   "vale": {
     "texto": "un brunch de los buenos, de los de hacerle foto"
   },
-  "acertijo": {
-    "pregunta": "No soy desayuno ni comida: soy las dos cosas a la vez, y me encanta salir en fotos. ¿Qué soy?",
-    "respuestas": [
-      "brunch"
-    ],
-    "pista": "palabra en inglés"
+  "atardecer": {
+    "titulo": "suelta todos los corazones al atardecer 🌅",
+    "texto": "arrastra el dedo para mover la tabla del osito y toca para lanzar el ovillo"
   }
 }

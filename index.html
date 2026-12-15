@@ -313,7 +313,9 @@
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
   #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
-  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden],#ctwrap[hidden],#mgwrap[hidden],#rtwrap[hidden],#twwrap[hidden],#bkwrap[hidden],#mtwrap[hidden],#bowrap[hidden]{display:none}
+  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden],#ctwrap[hidden],#mgwrap[hidden],#rtwrap[hidden],#twwrap[hidden],#bkwrap[hidden],#mtwrap[hidden],#bowrap[hidden],#jpwrap[hidden]{display:none}
+  #jpwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
+  #jp{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #bowrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
   #bo{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #mtwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
@@ -499,6 +501,7 @@
     <div id="bkwrap" hidden><canvas id="bk"></canvas></div>
     <div id="mtwrap" hidden><canvas id="mt"></canvas></div>
     <div id="bowrap" hidden><canvas id="bo"></canvas></div>
+    <div id="jpwrap" hidden><canvas id="jp"></canvas></div>
     <div id="htwrap" hidden><canvas id="ht"></canvas><div class="htcount" id="htcount"></div></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
@@ -712,7 +715,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta || DIA[d].cuerda || DIA[d].fusion || DIA[d].ritmo || DIA[d].torre || DIA[d].besos || DIA[d].flores || DIA[d].atardecer) && !read("acertijo-"+d)){ (DIA[d].atardecer ? showBreakout : DIA[d].flores ? showMatch : DIA[d].besos ? showKisses : DIA[d].torre ? showTower : DIA[d].ritmo ? showRhythm : DIA[d].fusion ? showMerge : DIA[d].cuerda ? showRope : DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta || DIA[d].cuerda || DIA[d].fusion || DIA[d].ritmo || DIA[d].torre || DIA[d].besos || DIA[d].flores || DIA[d].atardecer || DIA[d].saltos) && !read("acertijo-"+d)){ (DIA[d].saltos ? showJump : DIA[d].atardecer ? showBreakout : DIA[d].flores ? showMatch : DIA[d].besos ? showKisses : DIA[d].torre ? showTower : DIA[d].ritmo ? showRhythm : DIA[d].fusion ? showMerge : DIA[d].cuerda ? showRope : DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -727,7 +730,7 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
-function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT); $("ctwrap").hidden=mode!=="rope"; CT.active=mode==="rope"; clearTimeout(CT.giveT); $("mgwrap").hidden=mode!=="merge"; MG.active=mode==="merge"; clearTimeout(MG.giveT); $("rtwrap").hidden=mode!=="rhythm"; RT.active=mode==="rhythm"; clearTimeout(RT.giveT); $("twwrap").hidden=mode!=="tower"; TW.active=mode==="tower"; clearTimeout(TW.giveT); $("bkwrap").hidden=mode!=="kiss"; BK.active=mode==="kiss"; clearTimeout(BK.giveT); $("mtwrap").hidden=mode!=="match"; MT.active=mode==="match"; clearTimeout(MT.giveT); $("bowrap").hidden=mode!=="brick"; BO.active=mode==="brick"; clearTimeout(BO.giveT);
+function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT); $("ctwrap").hidden=mode!=="rope"; CT.active=mode==="rope"; clearTimeout(CT.giveT); $("mgwrap").hidden=mode!=="merge"; MG.active=mode==="merge"; clearTimeout(MG.giveT); $("rtwrap").hidden=mode!=="rhythm"; RT.active=mode==="rhythm"; clearTimeout(RT.giveT); $("twwrap").hidden=mode!=="tower"; TW.active=mode==="tower"; clearTimeout(TW.giveT); $("bkwrap").hidden=mode!=="kiss"; BK.active=mode==="kiss"; clearTimeout(BK.giveT); $("mtwrap").hidden=mode!=="match"; MT.active=mode==="match"; clearTimeout(MT.giveT); $("bowrap").hidden=mode!=="brick"; BO.active=mode==="brick"; clearTimeout(BO.giveT); $("jpwrap").hidden=mode!=="jump"; JP.active=mode==="jump"; clearTimeout(JP.giveT);
   $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); clearTimeout(PZ.hintT); clearTimeout(PZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; PZ.active=mode==="puzzle"; $("rdhint").textContent="una pista"; }
 function showRiddle(d, done){
   riddleMode(false);
@@ -745,11 +748,11 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   rdTries++; $("rdmsg").textContent = FALLOS[(rdTries-1) % FALLOS.length]; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
-$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } if(CT.active){ $("rdmsg").textContent = "pista: " + CT_NIVELES[CT.lvl].pista; return; } if(BO.active){ $("rdmsg").textContent = "pista: el ovillo sale hacia donde le pega la tabla: con el borde lo mandas a los lados. y coge los gatitos que caen 😺"; return; } if(MT.active){ $("rdmsg").textContent = "pista: busca jugadas con flores, y si juntas 4 iguales sale una pieza especial que limpia una fila o columna entera"; return; } if(BK.active){ $("rdmsg").textContent = "pista: si el viento va hacia la derecha, apunta un poco a la izquierda (y al revés). cuanto más fuerte, más te tienes que desviar"; return; } if(TW.active){ $("rdmsg").textContent = "pista: no mires la pieza que se mueve, mira el borde de la de abajo y toca cuando coincidan"; return; } if(RT.active){ $("rdmsg").textContent = "pista: no mires arriba, mira las caras y toca justo cuando la nota las toque; cuenta 1, 2, 3, 4 con la música"; return; } if(MG.active){ $("rdmsg").textContent = "pista: pon los grandes a un lado y suelta cada pieza justo encima de su pareja"; return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } if(CT.active){ ctGiveUp(); return; } if(MG.active){ mgGiveUp(); return; } if(RT.active){ rtGiveUp(); return; } if(TW.active){ twGiveUp(); return; } if(BK.active){ bkGiveUp(); return; } if(MT.active){ mtGiveUp(); return; } if(BO.active){ boGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } if(CT.active){ $("rdmsg").textContent = "pista: " + CT_NIVELES[CT.lvl].pista; return; } if(JP.active){ $("rdmsg").textContent = "pista: no pises las nubes grises de lluvia y busca los flotadores rosas: te lanzan muy alto 🍩"; return; } if(BO.active){ $("rdmsg").textContent = "pista: el ovillo sale hacia donde le pega la tabla: con el borde lo mandas a los lados. y coge los gatitos que caen 😺"; return; } if(MT.active){ $("rdmsg").textContent = "pista: busca jugadas con flores, y si juntas 4 iguales sale una pieza especial que limpia una fila o columna entera"; return; } if(BK.active){ $("rdmsg").textContent = "pista: si el viento va hacia la derecha, apunta un poco a la izquierda (y al revés). cuanto más fuerte, más te tienes que desviar"; return; } if(TW.active){ $("rdmsg").textContent = "pista: no mires la pieza que se mueve, mira el borde de la de abajo y toca cuando coincidan"; return; } if(RT.active){ $("rdmsg").textContent = "pista: no mires arriba, mira las caras y toca justo cuando la nota las toque; cuenta 1, 2, 3, 4 con la música"; return; } if(MG.active){ $("rdmsg").textContent = "pista: pon los grandes a un lado y suelta cada pieza justo encima de su pareja"; return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } if(CT.active){ ctGiveUp(); return; } if(MG.active){ mgGiveUp(); return; } if(RT.active){ rtGiveUp(); return; } if(TW.active){ twGiveUp(); return; } if(BK.active){ bkGiveUp(); return; } if(MT.active){ mtGiveUp(); return; } if(BO.active){ boGiveUp(); return; } if(JP.active){ jpGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; CT.active=false; MG.active=false; RT.active=false; TW.active=false; BK.active=false; MT.active=false; BO.active=false; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; CT.active=false; MG.active=false; RT.active=false; TW.active=false; BK.active=false; MT.active=false; BO.active=false; JP.active=false; };
 
 /* ---------- Gatapulta (Angry Birds con Duki y Pixi) ---------- */
 const SL = { active:false };
@@ -1925,6 +1928,132 @@ function boDraw(dt){
   cv.addEventListener("pointermove", e=>{ if(!BO.ctx || BO.done) return; if(down){ e.preventDefault(); const dx=px(e)-down.x; if(Math.abs(dx)>4) down.moved=true; BO.padX=down.pad+dx*1.15; } else if(e.pointerType==="mouse") BO.padX=px(e); });
   const up=()=>{ if(down && !down.moved) boLaunch(); else if(down && BO.balls.some(b=>b.stuck)) boLaunch(); down=null; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", ()=>{ down=null; });
+  cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+})();
+
+/* ---------- Saltos (tipo Doodle Jump: el osito sube de nube en nube hasta la osita) ---------- */
+const JP = { active:false };
+function showJump(d, done){
+  const J=DIA[d].saltos; rdDone=done; rdDay=d; riddleMode("jump");
+  $("rdk").textContent = `reto del día ${d}`; $("rdq").textContent = J.titulo || "salta de nube en nube hasta la osita 🐻☁️";
+  const w=Math.floor(Math.min(window.innerWidth*0.92,400)-48), h=Math.floor(Math.min(w*1.4, window.innerHeight*0.56)), dpr=window.devicePixelRatio||1, cv=$("jp");
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+"px"; cv.style.height=h+"px"; $("jpwrap").style.width=w+"px"; $("jpwrap").style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); const S=w/320, g=1500*S;
+  Object.assign(JP,{w,h,S,ctx,g,vJump:Math.sqrt(2*g*150*S),vSuper:Math.sqrt(2*g*430*S),pxm:62*S,goal:J.metros||80,done:false,parts:[],last:performance.now(),acc:0,time:0,
+    hearts:0,falls:0,target:null,touched:false,tip:J.texto||"mueve el dedo y el osito irá hacia él"});
+  $("rdmsg").textContent=JP.tip; $("rdhint").hidden=true; $("rdgive").hidden=true;
+  JP.stars=[]; for(let i=0;i<40;i++) JP.stars.push({x:Math.random()*w,y:Math.random()*h,s:(.6+Math.random()*1.4)*S});
+  JP.deco=[]; for(let i=0;i<7;i++) JP.deco.push({x:Math.random()*w,y:Math.random()*h*1.6,s:.6+Math.random()*.7});
+  jpGen(); $("riddle").classList.add("show");
+  JP.giveT=setTimeout(()=>{ if(JP.active && !JP.done) $("rdgive").hidden=false; }, 120000);
+  requestAnimationFrame(jpLoop);
+}
+function jpGen(){
+  const C=JP, S=C.S, w=C.w, top=-C.goal*C.pxm; C.top=top; C.plats=[{x:-10*S,y:0,w:w+20*S,kind:"suelo"}]; C.items=[]; let y=0, i=0;
+  while(y>top+140*S){ const pr=-y/(-top), gap=(50+pr*30+Math.random()*22)*S, pw=(64-pr*12)*S; y-=gap;
+    const mv=pr>.15 && Math.random()<.24, p={x:Math.random()*(w-pw),y,w:pw,kind:mv?"mueve":"nube",vx:mv?(38+pr*45)*S*(Math.random()<.5?-1:1):0};
+    if(pr>.05 && Math.random()<.07) p.donut=true; C.plats.push(p);
+    if(pr>.25 && Math.random()<.3){ const lw=56*S; C.plats.push({x:Math.random()*(w-lw),y:y+gap*.5,w:lw,kind:"lluvia"}); }
+    if(i%3===1) C.items.push({x:15*S+Math.random()*(w-30*S),y:y-gap*.55,got:false});
+    i++; }
+  C.plats.push({x:0,y:top,w:w,kind:"meta"});
+  C.bear={x:w/2,y:0,vx:0,vy:-C.vJump,sq:0,face:1}; C.camY=-C.h*.78; C.alt=0; C.lastPlat=C.plats[0];
+}
+function jpStep(dt){
+  const C=JP, b=C.bear, S=C.S, w=C.w; C.time+=dt;
+  if(C.done){ b.vy+=C.g*dt; b.y+=b.vy*dt; if(b.y>=C.top){ b.y=C.top; b.vy=-C.vJump*.45; } return; }
+  if(C.target!=null){ const want=(C.target-b.x)*9; b.vx+=(Math.max(-460*S,Math.min(460*S,want))-b.vx)*Math.min(1,dt*10); } else b.vx*=Math.pow(.05,dt);
+  if(Math.abs(b.vx)>8*S) b.face=Math.sign(b.vx);
+  b.x+=b.vx*dt; const R=13*S; if(b.x<R){ b.x=R; b.vx=0; } if(b.x>w-R){ b.x=w-R; b.vx=0; }
+  const py=b.y; b.vy+=C.g*dt; b.y+=b.vy*dt; b.sq=Math.max(0,b.sq-dt*5);
+  for(const p of C.plats){ if(p.kind==="mueve"){ p.x+=p.vx*dt; if(p.x<0){ p.x=0; p.vx=Math.abs(p.vx); } if(p.x+p.w>w){ p.x=w-p.w; p.vx=-Math.abs(p.vx); } } if(p.broken) p.fy=(p.fy||0)+220*S*dt; }
+  if(b.vy>0) for(const p of C.plats){ if(p.broken) continue;
+    if(py<=p.y && b.y>=p.y && b.x+R*.7>p.x && b.x-R*.7<p.x+p.w){
+      if(p.kind==="lluvia"){ p.broken=true; for(let i=0;i<10;i++) C.parts.push({x:p.x+Math.random()*p.w,y:p.y+6*S,vx:0,vy:120+Math.random()*80,life:.6,s:1.6*S,c:"rgba(120,160,210,.9)",world:true});
+        const c=ac(); if(c) tone(180,c.currentTime,.15,.05,"triangle"); continue; }
+      b.y=p.y; b.vy=-(p.donut?C.vSuper:C.vJump); b.sq=1; if(p.kind!=="suelo") C.lastPlat=p;
+      const c=ac(); if(c){ if(p.donut){ tone(523,c.currentTime,.12,.06,"triangle"); tone(784,c.currentTime+.08,.14,.06,"triangle"); tone(1046,c.currentTime+.16,.2,.06,"triangle"); } else tone(330+Math.min(500,C.alt*6),c.currentTime,.09,.04,"sine"); }
+      if(p.donut) C.parts.push({x:b.x,y:b.y-40*S,vx:0,vy:-30,life:.8,s:Math.round(20*S),c:"#d7263d",t:"¡boing!",air:true,world:true});
+      if(p.kind==="meta"){ jpWin(); return; }
+      break; } }
+  for(const it of C.items) if(!it.got && Math.hypot(it.x-b.x,it.y-(b.y-16*S))<20*S){ it.got=true; C.hearts++; const c=ac(); if(c) tone(1318,c.currentTime,.2,.05,"triangle");
+    for(let i=0;i<8;i++){ const an=Math.random()*6.28; C.parts.push({x:it.x,y:it.y,vx:Math.cos(an)*70,vy:Math.sin(an)*70,life:.5,s:2*S,c:i%2?"#fff":"#e4536f",world:true}); } }
+  C.camY=Math.min(C.camY,b.y-C.h*.58); C.alt=Math.max(C.alt,Math.min(C.goal,-b.y/C.pxm));
+  if(b.y>C.camY+C.h+40*S) jpFall();
+}
+function jpFall(){
+  const C=JP, b=C.bear, p=C.lastPlat&&!C.lastPlat.broken?C.lastPlat:C.plats[0]; C.falls++;
+  b.x=p.x+p.w/2; b.y=p.y; b.vx=0; b.vy=-C.vJump; C.camY=b.y-C.h*.58; C.blink=1.2;
+  $("rdmsg").textContent=["¡uy! seguimos desde la última nube ☁️","el osito no se rinde 🐻 ¡arriba!","casi… otra vez desde aquí"][(C.falls-1)%3];
+  if(C.falls>=3) $("rdhint").hidden=false; const c=ac(); if(c){ tone(300,c.currentTime,.15,.05,"triangle"); tone(220,c.currentTime+.1,.2,.05,"triangle"); }
+}
+function jpWin(){
+  const C=JP; C.done=true; C.winT=C.time; clearTimeout(C.giveT); $("rdgive").hidden=true; $("rdhint").hidden=true; store("acertijo-"+rdDay,"1");
+  const S=C.S; C.bear.x=C.w*.5-20*S; C.bear.vx=0; C.bear.face=1;
+  for(let i=0;i<30;i++){ const an=Math.random()*6.28, v=60+Math.random()*140; C.parts.push({x:C.w*.5,y:C.top-30*S,vx:Math.cos(an)*v,vy:Math.sin(an)*v-80,life:1.2,s:(5+Math.random()*5)*S,c:["#e4536f","#f08aa6","#d7263d"][i%3],heart:true,world:true}); }
+  C.parts.push({x:C.w*.5,y:C.top-70*S,vx:0,vy:-25,life:1.6,s:Math.round(28*S),c:"#d7263d",t:"¡muak!",air:true,world:true});
+  const card=$("rdcard"); $("rdmsg").textContent="¡llegaste hasta la osita! beso en la mejilla incluido 😚"; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound(); bell();
+  try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+  setTimeout(()=>{ closeRiddle(); JP.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 3200);
+}
+function jpGiveUp(){ const C=JP; if(C.done) return; C.done=true; clearTimeout(C.giveT); store("acertijo-"+rdDay,"1");
+  $("rdmsg").textContent="te subo yo en brazos… pero me debes un beso"; $("rdgive").hidden=true;
+  setTimeout(()=>{ closeRiddle(); JP.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 1800); }
+function jpLoop(tm){ if(!JP.active) return; const C=JP, dt=Math.min(.05,(tm-C.last)/1000); C.last=tm; C.acc+=dt; while(C.acc>=1/120){ jpStep(1/120); C.acc-=1/120; } jpDraw(dt); requestAnimationFrame(jpLoop); }
+function jpCloud(ctx,x,y,w,S,col,shade){ ctx.fillStyle=shade; ctx.beginPath(); ctx.ellipse(x+w/2,y+7*S,w/2,6*S,0,0,7); ctx.fill(); ctx.fillStyle=col; ctx.beginPath();
+  ctx.ellipse(x+w/2,y+3*S,w/2,6*S,0,0,7); ctx.ellipse(x+w*.32,y-1*S,w*.22,7*S,0,0,7); ctx.ellipse(x+w*.62,y-3*S,w*.26,8.5*S,0,0,7); ctx.fill(); }
+function jpBear(ctx,x,y,S,b,t,osita){
+  const up=b && b.vy<0, sq=b?b.sq:0, sx=1+sq*.18, sy=1-sq*.22; ctx.save(); ctx.translate(x,y); ctx.scale(sx*(b?b.face:-1),sy);
+  ctx.fillStyle="#d9a46c"; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*6*S,-4*S,4.5*S,4*S,0,0,7); ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(0,-14*S,10*S,10*S,0,0,7); ctx.fill(); ctx.fillStyle="#f3d6b4"; ctx.beginPath(); ctx.ellipse(0,-13*S,6*S,6*S,0,0,7); ctx.fill();
+  ctx.fillStyle="#d9a46c"; for(const s of [-1,1]){ ctx.save(); ctx.translate(s*9*S,-18*S); ctx.rotate(s*(up?-2.4:-.5)); ctx.beginPath(); ctx.ellipse(0,4*S,3.2*S,6*S,0,0,7); ctx.fill(); ctx.restore(); }
+  mgItem(ctx,6,0,-33*S,13*S,0);
+  if(osita){ ctx.fillStyle="#f08aa6"; for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(4*S,-46*S); ctx.lineTo(4*S+s*0+ (s<0?-4:12)*S,-52*S); ctx.lineTo(4*S+(s<0?-4:12)*S,-42*S); ctx.closePath(); ctx.fill(); } ctx.fillStyle="#e4536f"; ctx.beginPath(); ctx.arc(4*S,-47*S,2.2*S,0,7); ctx.fill();
+    ctx.fillStyle="#1d1a22"; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*5*S,-35*S,4.4*S,3.6*S,0,0,7); ctx.fill(); } ctx.strokeStyle="#d9b56a"; ctx.lineWidth=1*S; for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*5*S,-35*S,4.4*S,3.6*S,0,0,7); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-1*S,-35.5*S); ctx.lineTo(1*S,-35.5*S); ctx.stroke(); }
+  ctx.restore();
+}
+function jpDraw(dt){
+  const C=JP, {ctx,w,h,S}=C, t=C.time, pr=Math.min(1,C.alt/C.goal), cam=C.camY;
+  const lerp=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)), stops=[[0,[150,206,245],[214,236,250]],[.45,[255,190,170],[255,224,200]],[.75,[150,120,190],[240,170,170]],[1,[46,48,98],[120,96,150]]];
+  let i=0; while(i<stops.length-2 && pr>stops[i+1][0]) i++; const k=Math.min(1,(pr-stops[i][0])/(stops[i+1][0]-stops[i][0])), ct=lerp(stops[i][1],stops[i+1][1],k), cb=lerp(stops[i][2],stops[i+1][2],k);
+  const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,`rgb(${ct})`); g.addColorStop(1,`rgb(${cb})`); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  if(pr>.55){ ctx.fillStyle=`rgba(255,255,255,${Math.min(1,(pr-.55)*2.5)})`; for(const s of C.stars){ ctx.beginPath(); ctx.arc(s.x,s.y,s.s*(.7+.3*Math.sin(t*3+s.x)),0,7); ctx.fill(); } }
+  for(const d of C.deco){ const yy=((d.y-cam*.25)%(h*1.6)+h*1.6)%(h*1.6)-h*.3; ctx.fillStyle="rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(d.x,yy,30*S*d.s,10*S*d.s,0,0,7); ctx.ellipse(d.x+16*S*d.s,yy-6*S*d.s,16*S*d.s,9*S*d.s,0,0,7); ctx.fill(); }
+  ctx.save(); ctx.translate(0,-cam);
+  // playa de salida
+  if(cam>-h*1.2){ const sea=ctx.createLinearGradient(0,-40*S,0,0); sea.addColorStop(0,"#7fb6d8"); sea.addColorStop(1,"#a8d3ea"); ctx.fillStyle=sea; ctx.fillRect(0,-46*S,w,46*S);
+    ctx.fillStyle="#f3dcb2"; ctx.fillRect(0,0,w,h); ctx.fillStyle="#ead0a0"; ctx.beginPath(); ctx.ellipse(w*.5,2*S,w*.6,6*S,0,0,7); ctx.fill();
+    ctx.fillStyle="#e4536f"; ctx.beginPath(); ctx.moveTo(w*.16,-2*S); ctx.lineTo(w*.16,-34*S); ctx.stroke(); ctx.beginPath(); ctx.moveTo(w*.16-18*S,-30*S); ctx.quadraticCurveTo(w*.16,-48*S,w*.16+18*S,-30*S); ctx.closePath(); ctx.fill(); ctx.strokeStyle="#8a6a50"; ctx.lineWidth=1.5*S; ctx.beginPath(); ctx.moveTo(w*.16,-30*S); ctx.lineTo(w*.16,0); ctx.stroke(); }
+  for(const p of C.plats){ const y=p.y+(p.fy||0); if(y<cam-30*S || y>cam+h+30*S || p.kind==="suelo") continue;
+    if(p.kind==="meta"){ ctx.fillStyle="#ffd1dc"; ctx.beginPath(); ctx.ellipse(w/2,y+10*S,w*.55,16*S,0,0,7); ctx.ellipse(w*.25,y+2*S,w*.2,14*S,0,0,7); ctx.ellipse(w*.7,y,w*.24,16*S,0,0,7); ctx.fill();
+      ctx.fillStyle="#e4536f"; heartPath(ctx,w*.5,y-96*S,36*S); ctx.fill(); jpBear(ctx,w*.5+22*S,y,S,null,t,true); continue; }
+    ctx.globalAlpha=p.broken?Math.max(0,1-(p.fy||0)/(60*S)):1;
+    if(p.kind==="lluvia"){ jpCloud(ctx,p.x,y,p.w,S,"#a9b2c0","#8d97a6"); ctx.strokeStyle="rgba(110,150,200,.8)"; ctx.lineWidth=1.2*S; for(let k=0;k<3;k++){ const dx=p.x+p.w*(.3+k*.2), dy=y+10*S+((t*40+k*9)%12)*S; ctx.beginPath(); ctx.moveTo(dx,dy); ctx.lineTo(dx-1*S,dy+4*S); ctx.stroke(); } }
+    else jpCloud(ctx,p.x,y,p.w,S,p.kind==="mueve"?"#ffe3ee":"#ffffff",p.kind==="mueve"?"#f6c3d3":"#dfe7ef");
+    ctx.globalAlpha=1;
+    if(p.donut){ const dx=p.x+p.w/2, dy=y-6*S; ctx.fillStyle="#ff8fab"; ctx.beginPath(); ctx.ellipse(dx,dy,13*S,6*S,0,0,7); ctx.fill(); ctx.fillStyle="#fff"; for(let k=0;k<4;k++){ const a=k*1.57+.4; ctx.beginPath(); ctx.ellipse(dx+Math.cos(a)*10*S,dy+Math.sin(a)*4.5*S,2.5*S,2*S,0,0,7); ctx.fill(); }
+      ctx.fillStyle="rgba(150,200,240,.9)"; ctx.beginPath(); ctx.ellipse(dx,dy,5*S,2.2*S,0,0,7); ctx.fill(); } }
+  for(const it of C.items){ if(it.got || it.y<cam-20*S || it.y>cam+h+20*S) continue; const s=(15+Math.sin(t*5+it.x)*1.5)*S; ctx.fillStyle="#e4536f"; heartPath(ctx,it.x,it.y-s*.45,s); ctx.fill(); }
+  const b=C.bear; if(!(C.blink>0 && Math.sin(t*30)>0)) jpBear(ctx,b.x,b.y,S,b,t,false); C.blink=Math.max(0,(C.blink||0)-dt);
+  for(const p of C.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(!p.air) p.vy+=200*dt; p.life-=dt; ctx.globalAlpha=Math.max(0,Math.min(1,p.life/.5)); ctx.fillStyle=p.c;
+    if(p.t){ ctx.font=`600 ${p.s}px Caveat, cursive`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(p.t,p.x,p.y); } else if(p.heart){ heartPath(ctx,p.x,p.y,p.s); ctx.fill(); } else { ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill(); } }
+  ctx.globalAlpha=1; C.parts=C.parts.filter(p=>p.life>0); ctx.restore();
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle="rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(8*S,6*S,112*S,24*S,12*S) : ctx.rect(8*S,6*S,112*S,24*S); ctx.fill();
+  ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(17*S)}px Caveat, cursive`; ctx.fillText(`${Math.floor(C.alt)} de ${C.goal} m`,64*S,18*S);
+  ctx.fillStyle="rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w-64*S,6*S,56*S,24*S,12*S) : ctx.rect(w-64*S,6*S,56*S,24*S); ctx.fill();
+  ctx.fillStyle="#e4536f"; heartPath(ctx,w-48*S,12*S,12*S); ctx.fill(); ctx.fillStyle="#d7263d"; ctx.fillText(String(C.hearts),w-26*S,18*S);
+  ctx.fillStyle="rgba(255,255,255,.6)"; ctx.fillRect(w-6*S,40*S,3*S,h-60*S); ctx.fillStyle="#e4536f"; ctx.fillRect(w-6*S,40*S+(h-60*S)*(1-pr),3*S,(h-60*S)*pr);
+  if(!C.touched){ ctx.fillStyle="rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w/2-112*S,h*.4-14*S,224*S,28*S,14*S) : ctx.rect(w/2-112*S,h*.4-14*S,224*S,28*S); ctx.fill();
+    ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(17*S)}px Caveat, cursive`; ctx.fillText("mueve el dedo y el osito le sigue 👆",w/2,h*.4); }
+}
+(function(){ const cv=$("jp");
+  const px=e=>{ const r=cv.getBoundingClientRect(); return e.clientX-r.left; };
+  cv.addEventListener("pointerdown", e=>{ if(!JP.active || JP.done || !JP.ctx) return; e.preventDefault(); ac(); JP.touched=true; JP.target=px(e); try{ cv.setPointerCapture(e.pointerId); }catch(x){} });
+  cv.addEventListener("pointermove", e=>{ if(!JP.ctx || JP.done) return; if(JP.target!=null || e.pointerType==="mouse"){ e.preventDefault(); JP.target=px(e); JP.touched=true; } });
+  const up=e=>{ if(e.pointerType!=="mouse") JP.target=null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerleave", e=>{ if(e.pointerType==="mouse") JP.target=null; });
   cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
 })();
 

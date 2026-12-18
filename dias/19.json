@@ -3,11 +3,18 @@
   "vale": {
     "texto": "un museo o exposición que te apetezca, y no digo «¿nos vamos ya?»"
   },
-  "acertijo": {
-    "pregunta": "Guardo cuadros y estatuas, hay que hablar bajito y siempre hay alguien que pregunta «¿nos vamos ya?». ¿Qué soy?",
-    "respuestas": [
-      "museo"
-    ],
-    "pista": "el Prado es uno"
+  "parejas": {
+    "titulo": "encuentra las parejas de nuestros recuerdos 📸",
+    "texto": "toca dos fotos: si son iguales, se quedan boca arriba",
+    "fotos": [
+      1,
+      2,
+      3,
+      5,
+      9,
+      12,
+      14,
+      16
+    ]
   }
 }

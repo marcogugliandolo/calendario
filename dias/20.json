@@ -3,12 +3,10 @@
   "vale": {
     "texto": "un ramo de flores, porque sí"
   },
-  "acertijo": {
-    "pregunta": "Soy roja, huelo de maravilla, me regalan por amor… pero cuidado con mis espinas. ¿Qué soy?",
-    "respuestas": [
-      "rosa",
-      "rosas"
-    ],
-    "pista": "es una flor"
+  "cortar": {
+    "titulo": "corta las rosas al vuelo… ¡ojo con los cactus! 🌹",
+    "texto": "desliza el dedo para cortar las rosas que saltan… ¡los cactus no!",
+    "objetivo": 25,
+    "segundos": 40
   }
 }

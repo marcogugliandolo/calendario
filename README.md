@@ -33,3 +33,4 @@
 - Luces (tipo Simon): `"luces": {"titulo": "...", "texto": "...", "rondas": 8}`. Cuatro bolas de Navidad en una sala de espejos infinitos; se encienden en orden y hay que repetirlo. Si falla, se le vuelve a enseñar la ronda; «me rindo» a los 120 s.
 - Parejas (memory con nuestras fotos): `"parejas": {"titulo": "...", "texto": "...", "fotos": [1,2,3,5,9,12,14,16]}`. Usa fotos de días anteriores, que ya están abiertos. Sin límite de intentos; «me rindo» a los 120 s.
 - Corta las rosas (tipo Fruit Ninja): `"cortar": {"titulo": "...", "texto": "...", "objetivo": 25, "segundos": 40}`. Rosas y corazones +1, bombón +3, cactus −3. Si se acaba el tiempo, se repite; «me rindo» a los 120 s.
+- La conga de la boda (tipo Snake): `"conga": {"titulo": "...", "texto": "...", "invitados": 14}`. Se gira deslizando; los bordes conectan con el lado contrario. Si se muerde la cola, pierde ese trozo de conga pero sigue jugando. «me rindo» a los 120 s.

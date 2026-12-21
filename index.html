@@ -313,7 +313,9 @@
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
   #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
-  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden],#ctwrap[hidden],#mgwrap[hidden],#rtwrap[hidden],#twwrap[hidden],#bkwrap[hidden],#mtwrap[hidden],#bowrap[hidden],#jpwrap[hidden],#wkwrap[hidden],#smwrap[hidden],#pawrap[hidden],#niwrap[hidden],#cgwrap[hidden]{display:none}
+  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden],#ctwrap[hidden],#mgwrap[hidden],#rtwrap[hidden],#twwrap[hidden],#bkwrap[hidden],#mtwrap[hidden],#bowrap[hidden],#jpwrap[hidden],#wkwrap[hidden],#smwrap[hidden],#pawrap[hidden],#niwrap[hidden],#cgwrap[hidden],#bbwrap[hidden]{display:none}
+  #bbwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
+  #bb{display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #cgwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
   #cg{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #niwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
@@ -517,6 +519,7 @@
     <div id="pawrap" hidden><canvas id="pa"></canvas></div>
     <div id="niwrap" hidden><canvas id="ni"></canvas></div>
     <div id="cgwrap" hidden><canvas id="cg"></canvas></div>
+    <div id="bbwrap" hidden><canvas id="bb"></canvas></div>
     <div id="htwrap" hidden><canvas id="ht"></canvas><div class="htcount" id="htcount"></div></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
@@ -730,7 +733,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta || DIA[d].cuerda || DIA[d].fusion || DIA[d].ritmo || DIA[d].torre || DIA[d].besos || DIA[d].flores || DIA[d].atardecer || DIA[d].saltos || DIA[d].pillar || DIA[d].luces || DIA[d].parejas || DIA[d].cortar || DIA[d].conga) && !read("acertijo-"+d)){ (DIA[d].conga ? showConga : DIA[d].cortar ? showNinja : DIA[d].parejas ? showPairs : DIA[d].luces ? showLights : DIA[d].pillar ? showWhack : DIA[d].saltos ? showJump : DIA[d].atardecer ? showBreakout : DIA[d].flores ? showMatch : DIA[d].besos ? showKisses : DIA[d].torre ? showTower : DIA[d].ritmo ? showRhythm : DIA[d].fusion ? showMerge : DIA[d].cuerda ? showRope : DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta || DIA[d].cuerda || DIA[d].fusion || DIA[d].ritmo || DIA[d].torre || DIA[d].besos || DIA[d].flores || DIA[d].atardecer || DIA[d].saltos || DIA[d].pillar || DIA[d].luces || DIA[d].parejas || DIA[d].cortar || DIA[d].conga || DIA[d].burbujas) && !read("acertijo-"+d)){ (DIA[d].burbujas ? showBubbles : DIA[d].conga ? showConga : DIA[d].cortar ? showNinja : DIA[d].parejas ? showPairs : DIA[d].luces ? showLights : DIA[d].pillar ? showWhack : DIA[d].saltos ? showJump : DIA[d].atardecer ? showBreakout : DIA[d].flores ? showMatch : DIA[d].besos ? showKisses : DIA[d].torre ? showTower : DIA[d].ritmo ? showRhythm : DIA[d].fusion ? showMerge : DIA[d].cuerda ? showRope : DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -745,7 +748,7 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
-function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT); $("ctwrap").hidden=mode!=="rope"; CT.active=mode==="rope"; clearTimeout(CT.giveT); $("mgwrap").hidden=mode!=="merge"; MG.active=mode==="merge"; clearTimeout(MG.giveT); $("rtwrap").hidden=mode!=="rhythm"; RT.active=mode==="rhythm"; clearTimeout(RT.giveT); $("twwrap").hidden=mode!=="tower"; TW.active=mode==="tower"; clearTimeout(TW.giveT); $("bkwrap").hidden=mode!=="kiss"; BK.active=mode==="kiss"; clearTimeout(BK.giveT); $("mtwrap").hidden=mode!=="match"; MT.active=mode==="match"; clearTimeout(MT.giveT); $("bowrap").hidden=mode!=="brick"; BO.active=mode==="brick"; clearTimeout(BO.giveT); $("jpwrap").hidden=mode!=="jump"; JP.active=mode==="jump"; clearTimeout(JP.giveT); $("wkwrap").hidden=mode!=="whack"; WK.active=mode==="whack"; clearTimeout(WK.giveT); $("smwrap").hidden=mode!=="simon"; SM.active=mode==="simon"; clearTimeout(SM.giveT); $("pawrap").hidden=mode!=="pairs"; PA.active=mode==="pairs"; clearTimeout(PA.giveT); $("niwrap").hidden=mode!=="ninja"; NI.active=mode==="ninja"; clearTimeout(NI.giveT); $("cgwrap").hidden=mode!=="conga"; CG.active=mode==="conga"; clearTimeout(CG.giveT);
+function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT); $("ctwrap").hidden=mode!=="rope"; CT.active=mode==="rope"; clearTimeout(CT.giveT); $("mgwrap").hidden=mode!=="merge"; MG.active=mode==="merge"; clearTimeout(MG.giveT); $("rtwrap").hidden=mode!=="rhythm"; RT.active=mode==="rhythm"; clearTimeout(RT.giveT); $("twwrap").hidden=mode!=="tower"; TW.active=mode==="tower"; clearTimeout(TW.giveT); $("bkwrap").hidden=mode!=="kiss"; BK.active=mode==="kiss"; clearTimeout(BK.giveT); $("mtwrap").hidden=mode!=="match"; MT.active=mode==="match"; clearTimeout(MT.giveT); $("bowrap").hidden=mode!=="brick"; BO.active=mode==="brick"; clearTimeout(BO.giveT); $("jpwrap").hidden=mode!=="jump"; JP.active=mode==="jump"; clearTimeout(JP.giveT); $("wkwrap").hidden=mode!=="whack"; WK.active=mode==="whack"; clearTimeout(WK.giveT); $("smwrap").hidden=mode!=="simon"; SM.active=mode==="simon"; clearTimeout(SM.giveT); $("pawrap").hidden=mode!=="pairs"; PA.active=mode==="pairs"; clearTimeout(PA.giveT); $("niwrap").hidden=mode!=="ninja"; NI.active=mode==="ninja"; clearTimeout(NI.giveT); $("cgwrap").hidden=mode!=="conga"; CG.active=mode==="conga"; clearTimeout(CG.giveT); $("bbwrap").hidden=mode!=="bubble"; BB.active=mode==="bubble"; clearTimeout(BB.giveT);
   $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); clearTimeout(PZ.hintT); clearTimeout(PZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; PZ.active=mode==="puzzle"; $("rdhint").textContent="una pista"; }
 function showRiddle(d, done){
   riddleMode(false);
@@ -763,11 +766,11 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   rdTries++; $("rdmsg").textContent = FALLOS[(rdTries-1) % FALLOS.length]; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
-$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } if(CT.active){ $("rdmsg").textContent = "pista: " + CT_NIVELES[CT.lvl].pista; return; } if(CG.active){ $("rdmsg").textContent = "pista: los bordes no hacen daño, se sale por un lado y se entra por el otro. gira con calma y da vueltas grandes 🔄"; return; } if(NI.active){ $("rdmsg").textContent = "pista: haz trazos largos que crucen varias rosas a la vez (combo) y deja pasar los cactus 🌵"; return; } if(PA.active){ $("rdmsg").textContent = "pista: ve por filas y acuérdate de dónde estaba cada foto: cada una tiene su día escrito abajo"; return; } if(SM.active){ $("rdmsg").textContent = "pista: ve diciendo los colores en voz baja mientras se encienden (rojo, verde, azul…) y luego repítelos 😉"; return; } if(WK.active){ $("rdmsg").textContent = "pista: no esperes a que salgan del todo, toca en cuanto se levante la campana. y los bombones dorados valen 3 🍫"; return; } if(JP.active){ $("rdmsg").textContent = "pista: no pises las nubes grises de lluvia y busca los flotadores rosas: te lanzan muy alto 🍩"; return; } if(BO.active){ $("rdmsg").textContent = "pista: el ovillo sale hacia donde le pega la tabla: con el borde lo mandas a los lados. y coge los gatitos que caen 😺"; return; } if(MT.active){ $("rdmsg").textContent = "pista: busca jugadas con flores, y si juntas 4 iguales sale una pieza especial que limpia una fila o columna entera"; return; } if(BK.active){ $("rdmsg").textContent = "pista: si el viento va hacia la derecha, apunta un poco a la izquierda (y al revés). cuanto más fuerte, más te tienes que desviar"; return; } if(TW.active){ $("rdmsg").textContent = "pista: no mires la pieza que se mueve, mira el borde de la de abajo y toca cuando coincidan"; return; } if(RT.active){ $("rdmsg").textContent = "pista: no mires arriba, mira las caras y toca justo cuando la nota las toque; cuenta 1, 2, 3, 4 con la música"; return; } if(MG.active){ $("rdmsg").textContent = "pista: pon los grandes a un lado y suelta cada pieza justo encima de su pareja"; return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } if(CT.active){ ctGiveUp(); return; } if(MG.active){ mgGiveUp(); return; } if(RT.active){ rtGiveUp(); return; } if(TW.active){ twGiveUp(); return; } if(BK.active){ bkGiveUp(); return; } if(MT.active){ mtGiveUp(); return; } if(BO.active){ boGiveUp(); return; } if(JP.active){ jpGiveUp(); return; } if(WK.active){ wkGiveUp(); return; } if(SM.active){ smGiveUp(); return; } if(PA.active){ paGiveUp(); return; } if(NI.active){ niGiveUp(); return; } if(CG.active){ cgGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } if(CT.active){ $("rdmsg").textContent = "pista: " + CT_NIVELES[CT.lvl].pista; return; } if(BB.active){ $("rdmsg").textContent = "pista: no hace falta explotarlas todas: si sueltas las de arriba, todo lo que cuelga de ellas cae (y el corazón también). puedes rebotar en las paredes"; return; } if(CG.active){ $("rdmsg").textContent = "pista: los bordes no hacen daño, se sale por un lado y se entra por el otro. gira con calma y da vueltas grandes 🔄"; return; } if(NI.active){ $("rdmsg").textContent = "pista: haz trazos largos que crucen varias rosas a la vez (combo) y deja pasar los cactus 🌵"; return; } if(PA.active){ $("rdmsg").textContent = "pista: ve por filas y acuérdate de dónde estaba cada foto: cada una tiene su día escrito abajo"; return; } if(SM.active){ $("rdmsg").textContent = "pista: ve diciendo los colores en voz baja mientras se encienden (rojo, verde, azul…) y luego repítelos 😉"; return; } if(WK.active){ $("rdmsg").textContent = "pista: no esperes a que salgan del todo, toca en cuanto se levante la campana. y los bombones dorados valen 3 🍫"; return; } if(JP.active){ $("rdmsg").textContent = "pista: no pises las nubes grises de lluvia y busca los flotadores rosas: te lanzan muy alto 🍩"; return; } if(BO.active){ $("rdmsg").textContent = "pista: el ovillo sale hacia donde le pega la tabla: con el borde lo mandas a los lados. y coge los gatitos que caen 😺"; return; } if(MT.active){ $("rdmsg").textContent = "pista: busca jugadas con flores, y si juntas 4 iguales sale una pieza especial que limpia una fila o columna entera"; return; } if(BK.active){ $("rdmsg").textContent = "pista: si el viento va hacia la derecha, apunta un poco a la izquierda (y al revés). cuanto más fuerte, más te tienes que desviar"; return; } if(TW.active){ $("rdmsg").textContent = "pista: no mires la pieza que se mueve, mira el borde de la de abajo y toca cuando coincidan"; return; } if(RT.active){ $("rdmsg").textContent = "pista: no mires arriba, mira las caras y toca justo cuando la nota las toque; cuenta 1, 2, 3, 4 con la música"; return; } if(MG.active){ $("rdmsg").textContent = "pista: pon los grandes a un lado y suelta cada pieza justo encima de su pareja"; return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } if(CT.active){ ctGiveUp(); return; } if(MG.active){ mgGiveUp(); return; } if(RT.active){ rtGiveUp(); return; } if(TW.active){ twGiveUp(); return; } if(BK.active){ bkGiveUp(); return; } if(MT.active){ mtGiveUp(); return; } if(BO.active){ boGiveUp(); return; } if(JP.active){ jpGiveUp(); return; } if(WK.active){ wkGiveUp(); return; } if(SM.active){ smGiveUp(); return; } if(PA.active){ paGiveUp(); return; } if(NI.active){ niGiveUp(); return; } if(CG.active){ cgGiveUp(); return; } if(BB.active){ bbGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; CT.active=false; MG.active=false; RT.active=false; TW.active=false; BK.active=false; MT.active=false; BO.active=false; JP.active=false; WK.active=false; SM.active=false; PA.active=false; NI.active=false; CG.active=false; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; CT.active=false; MG.active=false; RT.active=false; TW.active=false; BK.active=false; MT.active=false; BO.active=false; JP.active=false; WK.active=false; SM.active=false; PA.active=false; NI.active=false; CG.active=false; BB.active=false; };
 
 /* ---------- Gatapulta (Angry Birds con Duki y Pixi) ---------- */
 const SL = { active:false };
@@ -2530,6 +2533,109 @@ function cgDraw(dt){
   const up=()=>{ st=null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
   document.addEventListener("keydown", e=>{ if(!CG.active || CG.state!=="play") return; const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]; if(m){ e.preventDefault(); cgTurn(...m); } });
+})();
+
+/* ---------- Burbujas (tipo Bubble Shooter: libera el corazón atrapado) ---------- */
+const BB = { active:false };
+const BB_COL=[["#ff6f9a","#ffd0dc"],["#4da3ff","#d6ecff"],["#3ddc84","#c9ffe0"],["#ffc93d","#fff1c4"]];
+function showBubbles(d, done){
+  const B=DIA[d].burbujas; rdDone=done; rdDay=d; riddleMode("bubble");
+  $("rdk").textContent = `reto del día ${d}`; $("rdq").textContent = B.titulo || "libera el corazón atrapado entre las burbujas 💘";
+  const w=Math.floor(Math.min(window.innerWidth*0.92,400)-48), h=Math.floor(Math.min(w*1.45, window.innerHeight*0.58)), dpr=window.devicePixelRatio||1, cv=$("bb");
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+"px"; cv.style.height=h+"px"; $("bbwrap").style.width=w+"px"; $("bbwrap").style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); const S=w/320, cols=9, R=Math.floor(w/(2*cols+1)), top=Math.round(34*S);
+  Object.assign(BB,{w,h,S,ctx,cols,R,top,ox:Math.round((w-(2*cols+1)*R)/2),rh:R*Math.sqrt(3),shooter:{x:w/2,y:h-30*S},ang:-Math.PI/2,aiming:false,done:false,parts:[],falling:[],shot:null,last:performance.now(),time:0,shots:0,
+    tip:B.texto||"arrastra para apuntar y suelta para disparar: junta 3 del mismo color para explotarlas"});
+  BB.maxRow=Math.floor((BB.shooter.y-40*S-top-R)/BB.rh);
+  $("rdmsg").textContent=BB.tip; $("rdhint").hidden=true; $("rdgive").hidden=true; bbReset();
+  $("riddle").classList.add("show");
+  BB.giveT=setTimeout(()=>{ if(BB.active && !BB.done) $("rdgive").hidden=false; }, 120000);
+  requestAnimationFrame(bbLoop);
+}
+function bbReset(){ const C=BB; C.g={}; for(let r=0;r<6;r++) for(let c=0;c<C.cols;c++){ C.g[r+","+c]={c:Math.floor(Math.random()*3)}; }
+  C.g["3,4"]={heart:true}; C.cur=bbPick(); C.next=bbPick(); C.shots=0; C.state="play"; }
+function bbPos(r,c){ const C=BB; return {x:C.ox+C.R+2*C.R*c+(r%2?C.R:0), y:C.top+C.R+r*C.rh}; }
+function bbNb(r,c){ const o=r%2? [[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,1]] : [[0,-1],[0,1],[-1,-1],[-1,0],[1,-1],[1,0]]; return o.map(([dr,dc])=>[r+dr,c+dc]).filter(([a,b])=>a>=0&&b>=0&&b<BB.cols); }
+function bbPick(){ const C=BB, present=new Set(Object.values(C.g).filter(b=>!b.heart).map(b=>b.c)); const arr=[...present]; return arr.length? arr[Math.floor(Math.random()*arr.length)] : 0; }
+function bbShoot(){ const C=BB; if(C.shot || C.done) return; const sp=880*C.S, a=C.ang; C.shot={x:C.shooter.x,y:C.shooter.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,c:C.cur}; C.cur=C.next; C.next=bbPick(); C.shots++;
+  const c=ac(); if(c) tone(520,c.currentTime,.07,.04,"triangle"); }
+function bbSnap(x,y){
+  const C=BB; let best=null, bd=1e9; const r0=Math.round((y-C.top-C.R)/C.rh);
+  for(let r=Math.max(0,r0-1);r<=r0+1;r++) for(let c=0;c<C.cols;c++){ if(C.g[r+","+c]) continue; if(r>0 && !bbNb(r,c).some(([a,b])=>C.g[a+","+b])) continue; const p=bbPos(r,c), d=Math.hypot(p.x-x,p.y-y); if(d<bd){ bd=d; best=[r,c]; } }
+  return best;
+}
+function bbLand(s){
+  const C=BB, S=C.S, cell=bbSnap(s.x,s.y); if(!cell) return; const [r,c]=cell, k=r+","+c; C.g[k]={c:s.c,pop:1};
+  const grp=[k], seen=new Set([k]); for(let i=0;i<grp.length;i++){ const [a,b]=grp[i].split(",").map(Number); for(const [na,nb] of bbNb(a,b)){ const kk=na+","+nb; if(!seen.has(kk) && C.g[kk] && !C.g[kk].heart && C.g[kk].c===s.c){ seen.add(kk); grp.push(kk); } } }
+  const snd=ac();
+  if(grp.length>=3){ for(const kk of grp){ const [a,b]=kk.split(",").map(Number), p=bbPos(a,b); delete C.g[kk]; for(let i=0;i<6;i++){ const an=Math.random()*6.28, v=60+Math.random()*90; C.parts.push({x:p.x,y:p.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:.45,s:1.6+Math.random()*2,c:i%2?"#fff":BB_COL[s.c][0]}); } }
+    if(snd){ tone(660,snd.currentTime,.12,.05,"triangle"); tone(990,snd.currentTime+.06,.14,.04,"triangle"); }
+    const anch=new Set(), q=[]; for(let cc=0;cc<C.cols;cc++) if(C.g["0,"+cc]){ anch.add("0,"+cc); q.push("0,"+cc); }
+    for(let i=0;i<q.length;i++){ const [a,b]=q[i].split(",").map(Number); for(const [na,nb] of bbNb(a,b)){ const kk=na+","+nb; if(C.g[kk] && !anch.has(kk)){ anch.add(kk); q.push(kk); } } }
+    let heartFree=false, drops=0; for(const kk of Object.keys(C.g)){ if(anch.has(kk)) continue; const [a,b]=kk.split(",").map(Number), p=bbPos(a,b), bub=C.g[kk]; delete C.g[kk]; drops++; if(bub.heart) heartFree=true; C.falling.push({...p,vx:(Math.random()-.5)*60*S,vy:-60*S,b:bub}); }
+    C.parts.push({x:bbPos(r,c).x,y:bbPos(r,c).y-18*S,vx:0,vy:-30,life:.7,s:Math.round(18*S),c:"#d7263d",t:drops?`¡plof! +${grp.length+drops}`:["¡pop!","¡bien!","¡eso!"][C.shots%3],air:true});
+    try{ navigator.vibrate && navigator.vibrate(10) }catch(e){}
+    if(heartFree){ bbWin(); return; }
+  } else if(snd) tone(330,snd.currentTime,.06,.03,"sine");
+  if(C.g[k] && r>C.maxRow){ const p=bbPos(r,c); delete C.g[k]; for(let i=0;i<8;i++){ const an=Math.random()*6.28; C.parts.push({x:p.x,y:p.y,vx:Math.cos(an)*70,vy:Math.sin(an)*70,life:.4,s:2*S,c:"#fff"}); }
+    C.parts.push({x:p.x,y:p.y-18*S,vx:0,vy:-30,life:.7,s:Math.round(17*S),c:"#7a4a57",t:"¡muy abajo! fuera 🫧",air:true}); C.lowHits=(C.lowHits||0)+1; if(C.lowHits>=2) $("rdhint").hidden=false; }
+  if(!Object.values(C.g).some(b=>!b.heart)){ C.cur=0; C.next=0; }
+}
+function bbWin(){
+  const C=BB; C.done=true; C.state="win"; C.winT=C.time; clearTimeout(C.giveT); $("rdgive").hidden=true; $("rdhint").hidden=true; store("acertijo-"+rdDay,"1");
+  const card=$("rdcard"); $("rdmsg").textContent=`¡corazón liberado en ${C.shots} disparos! y es todo tuyo 💘`; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound(); bell();
+  try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+  setTimeout(()=>{ closeRiddle(); BB.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 3000);
+}
+function bbGiveUp(){ const C=BB; if(C.done) return; C.done=true; clearTimeout(C.giveT); store("acertijo-"+rdDay,"1");
+  $("rdmsg").textContent="lo libero yo… pero me debes un beso"; $("rdgive").hidden=true;
+  setTimeout(()=>{ closeRiddle(); BB.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 1800); }
+function bbLoop(tm){
+  if(!BB.active) return; const C=BB, dt=Math.min(.04,(tm-C.last)/1000); C.last=tm; C.time+=dt;
+  const s=C.shot; if(s){ const n=4; for(let i=0;i<n;i++){ s.x+=s.vx*dt/n; s.y+=s.vy*dt/n;
+      if(s.x<C.ox+C.R){ s.x=C.ox+C.R; s.vx=Math.abs(s.vx); } if(s.x>C.ox+(2*C.cols+1)*C.R-C.R){ s.x=C.ox+(2*C.cols+1)*C.R-C.R; s.vx=-Math.abs(s.vx); }
+      let hit = s.y<=C.top+C.R; if(!hit) for(const k in C.g){ const [a,b]=k.split(",").map(Number), p=bbPos(a,b); if(Math.hypot(p.x-s.x,p.y-s.y)<C.R*1.75){ hit=true; break; } }
+      if(hit){ C.shot=null; bbLand(s); break; } } }
+  for(const f of C.falling){ f.vy+=1400*C.S*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; } C.falling=C.falling.filter(f=>f.y<C.h+40*C.S);
+  bbDraw(dt); requestAnimationFrame(bbLoop);
+}
+function bbBall(ctx,x,y,R,b,t){
+  if(b.heart){ const g=ctx.createRadialGradient(x-R*.3,y-R*.3,R*.1,x,y,R*1.15); g.addColorStop(0,"rgba(255,255,255,.95)"); g.addColorStop(1,"rgba(255,220,230,.6)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R*1.12,0,7); ctx.fill();
+    ctx.strokeStyle=`rgba(215,38,61,${.5+.4*Math.sin(t*5)})`; ctx.lineWidth=2; ctx.stroke(); const hs=R*1.35*(1+.06*Math.sin(t*6)); ctx.fillStyle="#d7263d"; heartPath(ctx,x,y-hs*.45,hs); ctx.fill(); return; }
+  const [col,light]=BB_COL[b.c], g=ctx.createRadialGradient(x-R*.35,y-R*.4,R*.1,x,y,R); g.addColorStop(0,light); g.addColorStop(.45,col); g.addColorStop(1,col);
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R*.96,0,7); ctx.fill(); ctx.fillStyle="rgba(255,255,255,.85)";
+  if(b.c===0){ heartPath(ctx,x,y-R*.25,R*.55); ctx.fill(); } else if(b.c===1){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, rr=i%2?R*.13:R*.32; ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } ctx.closePath(); ctx.fill(); }
+  else if(b.c===2){ for(let i=0;i<4;i++){ const a=i*Math.PI/2; ctx.beginPath(); ctx.ellipse(x+Math.cos(a)*R*.17,y+Math.sin(a)*R*.17,R*.13,R*.13,0,0,7); ctx.fill(); } } else { ctx.beginPath(); ctx.arc(x,y,R*.2,0,7); ctx.fill(); }
+  ctx.fillStyle="rgba(255,255,255,.55)"; ctx.beginPath(); ctx.ellipse(x-R*.38,y-R*.42,R*.2,R*.12,-.6,0,7); ctx.fill();
+}
+function bbDraw(dt){
+  const C=BB, {ctx,w,h,S,R}=C, t=C.time;
+  const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,"#efe6da"); g.addColorStop(1,"#e2d5c4"); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle="rgba(150,130,110,.25)"; ctx.lineWidth=1; for(let y=0,i=0;y<h;y+=26*S,i++){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); for(let x=(i%2?20*S:0);x<w;x+=40*S){ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+26*S); ctx.stroke(); } }
+  const dl=C.top+C.R+(C.maxRow+.5)*C.rh; ctx.strokeStyle="rgba(215,38,61,.35)"; ctx.setLineDash([6*S,5*S]); ctx.beginPath(); ctx.moveTo(0,dl); ctx.lineTo(w,dl); ctx.stroke(); ctx.setLineDash([]);
+  for(const k in C.g){ const [a,b]=k.split(",").map(Number), p=bbPos(a,b), bub=C.g[k]; if(bub.pop) bub.pop=Math.max(0,bub.pop-dt*5); bbBall(ctx,p.x,p.y,R*(1+(bub.pop||0)*.15),bub,t); }
+  for(const f of C.falling) bbBall(ctx,f.x,f.y,R,f.b,t);
+  if(C.shot) bbBall(ctx,C.shot.x,C.shot.y,R,{c:C.shot.c},t);
+  const sh=C.shooter;
+  if(!C.done && C.state==="play"){ let x=sh.x, y=sh.y, vx=Math.cos(C.ang), vy=Math.sin(C.ang); ctx.fillStyle="rgba(122,74,87,.45)"; const L=C.ox+C.R, Rr=C.ox+(2*C.cols+1)*C.R-C.R;
+    for(let i=0;i<34;i++){ x+=vx*12*S; y+=vy*12*S; if(x<L){ x=2*L-x; vx=-vx; } if(x>Rr){ x=2*Rr-x; vx=-vx; } if(y<C.top) break; if(i>2){ ctx.beginPath(); ctx.arc(x,y,2*S,0,7); ctx.fill(); } } }
+  ctx.fillStyle="#fff"; ctx.beginPath(); ctx.ellipse(sh.x,sh.y+12*S,34*S,9*S,0,0,7); ctx.fill(); mgItem(ctx,6,sh.x-40*S,sh.y+2*S,13*S,0);
+  if(!C.shot && C.state==="play") bbBall(ctx,sh.x,sh.y,R,{c:C.cur},t);
+  ctx.globalAlpha=.85; bbBall(ctx,sh.x+40*S,sh.y+6*S,R*.7,{c:C.next},t); ctx.globalAlpha=1;
+  for(const p of C.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; ctx.globalAlpha=Math.max(0,Math.min(1,p.life/.4)); ctx.fillStyle=p.c;
+    if(p.t){ ctx.font=`600 ${p.s}px Caveat, cursive`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(p.t,p.x,p.y); } else { ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill(); } }
+  ctx.globalAlpha=1; C.parts=C.parts.filter(p=>p.life>0);
+  ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle="rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w/2-74*S,5*S,148*S,22*S,11*S) : ctx.rect(w/2-74*S,5*S,148*S,22*S); ctx.fill();
+  ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(16*S)}px Caveat, cursive`; ctx.fillText(C.done?"¡corazón liberado! 💘":`disparos: ${C.shots}`,w/2,16*S);
+  if(C.done && C.winT!=null){ const k=Math.min(1,(t-C.winT)/1); ctx.globalAlpha=k; ctx.fillStyle="#d7263d"; heartPath(ctx,w/2,h*.36-60*S*k,90*S*k); ctx.fill(); ctx.globalAlpha=1; }
+  if(C.state==="fail"){ ctx.fillStyle="rgba(255,255,255,.95)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w/2-100*S,h*.45-26*S,200*S,52*S,14*S) : ctx.rect(w/2-100*S,h*.45-26*S,200*S,52*S); ctx.fill(); ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(19*S)}px Caveat, cursive`; ctx.fillText("toca para empezar otra vez",w/2,h*.45); }
+}
+(function(){ const cv=$("bb");
+  const aim=e=>{ const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; let a=Math.atan2(y-BB.shooter.y,x-BB.shooter.x); if(a>0) a = x<BB.shooter.x ? -Math.PI+.17 : -.17; BB.ang=Math.max(-Math.PI+.17,Math.min(-.17,a)); };
+  cv.addEventListener("pointerdown", e=>{ if(!BB.active || BB.done || !BB.ctx) return; e.preventDefault(); ac(); if(BB.state==="fail"){ bbReset(); $("rdmsg").textContent=BB.tip; return; } BB.aiming=true; aim(e); try{ cv.setPointerCapture(e.pointerId); }catch(x){} });
+  cv.addEventListener("pointermove", e=>{ if(!BB.ctx || BB.done) return; if(BB.aiming || e.pointerType==="mouse"){ e.preventDefault(); aim(e); } });
+  const up=()=>{ if(BB.aiming && BB.state==="play"){ BB.aiming=false; bbShoot(); } BB.aiming=false; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", ()=>{ BB.aiming=false; });
+  cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
 })();
 
 /* ---------- Osito volador ---------- */

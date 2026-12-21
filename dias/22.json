@@ -3,11 +3,8 @@
   "vale": {
     "texto": "una cena elegante, de las de arreglarnos los dos"
   },
-  "acertijo": {
-    "pregunta": "Me pongo al cuello con la camisa, y en las bodas me llevas de granate. ¿Qué soy?",
-    "respuestas": [
-      "corbata"
-    ],
-    "pista": "se hace un nudo"
+  "burbujas": {
+    "titulo": "libera el corazón atrapado entre las burbujas 💘",
+    "texto": "arrastra para apuntar y suelta para disparar: junta 3 del mismo color para explotarlas"
   }
 }

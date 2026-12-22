@@ -313,7 +313,9 @@
   .rd-q{font-family:'Caveat',cursive;font-size:1.65rem;line-height:1.25;margin:8px 0 16px}
   #rdform{display:flex;gap:8px}
   #mzwrap{display:flex;justify-content:center;margin:2px 0 0}
-  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden],#ctwrap[hidden],#mgwrap[hidden],#rtwrap[hidden],#twwrap[hidden],#bkwrap[hidden],#mtwrap[hidden],#bowrap[hidden],#jpwrap[hidden],#wkwrap[hidden],#smwrap[hidden],#pawrap[hidden],#niwrap[hidden],#cgwrap[hidden],#bbwrap[hidden]{display:none}
+  #mzwrap[hidden],#rdform[hidden],#scwrap[hidden],#pzwrap[hidden],#htwrap[hidden],#flwrap[hidden],#slwrap[hidden],#ctwrap[hidden],#mgwrap[hidden],#rtwrap[hidden],#twwrap[hidden],#bkwrap[hidden],#mtwrap[hidden],#bowrap[hidden],#jpwrap[hidden],#wkwrap[hidden],#smwrap[hidden],#pawrap[hidden],#niwrap[hidden],#cgwrap[hidden],#bbwrap[hidden],#tewrap[hidden]{display:none}
+  #tewrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
+  #te{display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #bbwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
   #bb{display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #cgwrap{position:relative;margin:2px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(201,58,88,.2),0 0 0 3px #fff,0 0 0 5px var(--rose)}
@@ -520,6 +522,7 @@
     <div id="niwrap" hidden><canvas id="ni"></canvas></div>
     <div id="cgwrap" hidden><canvas id="cg"></canvas></div>
     <div id="bbwrap" hidden><canvas id="bb"></canvas></div>
+    <div id="tewrap" hidden><canvas id="te"></canvas></div>
     <div id="htwrap" hidden><canvas id="ht"></canvas><div class="htcount" id="htcount"></div></div>
     <div class="rd-msg" id="rdmsg"></div>
     <div class="rd-extra"><button type="button" id="rdhint" hidden>una pista</button><button type="button" id="rdgive" hidden>me rindo</button></div>
@@ -733,7 +736,7 @@ function openDay(d, el){
     showToast(diff===1 ? "mañana. paciencia." : `esta se abre el ${d}. que te conozco.`);
     el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:300}); return; }
   if(!DIA[d]){ loadDia(d).then(()=>openDay(d, el)); return; }
-  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta || DIA[d].cuerda || DIA[d].fusion || DIA[d].ritmo || DIA[d].torre || DIA[d].besos || DIA[d].flores || DIA[d].atardecer || DIA[d].saltos || DIA[d].pillar || DIA[d].luces || DIA[d].parejas || DIA[d].cortar || DIA[d].conga || DIA[d].burbujas) && !read("acertijo-"+d)){ (DIA[d].burbujas ? showBubbles : DIA[d].conga ? showConga : DIA[d].cortar ? showNinja : DIA[d].parejas ? showPairs : DIA[d].luces ? showLights : DIA[d].pillar ? showWhack : DIA[d].saltos ? showJump : DIA[d].atardecer ? showBreakout : DIA[d].flores ? showMatch : DIA[d].besos ? showKisses : DIA[d].torre ? showTower : DIA[d].ritmo ? showRhythm : DIA[d].fusion ? showMerge : DIA[d].cuerda ? showRope : DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
+  if(!el.classList.contains("open") && (DIA[d].acertijo || DIA[d].laberinto || DIA[d].rasca || DIA[d].puzle || DIA[d].corazones || DIA[d].vuelo || DIA[d].gatapulta || DIA[d].cuerda || DIA[d].fusion || DIA[d].ritmo || DIA[d].torre || DIA[d].besos || DIA[d].flores || DIA[d].atardecer || DIA[d].saltos || DIA[d].pillar || DIA[d].luces || DIA[d].parejas || DIA[d].cortar || DIA[d].conga || DIA[d].burbujas || DIA[d].bloques) && !read("acertijo-"+d)){ (DIA[d].bloques ? showBlocks : DIA[d].burbujas ? showBubbles : DIA[d].conga ? showConga : DIA[d].cortar ? showNinja : DIA[d].parejas ? showPairs : DIA[d].luces ? showLights : DIA[d].pillar ? showWhack : DIA[d].saltos ? showJump : DIA[d].atardecer ? showBreakout : DIA[d].flores ? showMatch : DIA[d].besos ? showKisses : DIA[d].torre ? showTower : DIA[d].ritmo ? showRhythm : DIA[d].fusion ? showMerge : DIA[d].cuerda ? showRope : DIA[d].gatapulta ? showSling : DIA[d].vuelo ? showFly : DIA[d].corazones ? showHearts : DIA[d].puzle ? showPuzzle : DIA[d].rasca ? showScratch : DIA[d].laberinto ? showMaze : showRiddle)(d, ()=>openDay(d, el)); return; }
   if(!el.classList.contains("open")){
     fillBack(el,d); el.classList.add("open"); store("abierto-"+d,"1"); updateProgress(); updateValesBtn(); chime(); sparks(el);
     try{ navigator.vibrate && navigator.vibrate([18,40,28]) }catch(e){}
@@ -748,7 +751,7 @@ function acierta(resp, buenas){ const r=norm(resp); if(!r) return false;
   return (buenas||[]).some(b=>{ const n=norm(b); return n && (r===n || (" "+r+" ").includes(" "+n+" ")); }); }
 const FALLOS = ["casi… (mentira, ni cerca)", "prueba otra vez, bombón", "el osito dice que no", "frío, frío", "uy, por ahí no va", "piénsalo un poquito más"];
 let rdDone=null, rdDay=0, rdTries=0;
-function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT); $("ctwrap").hidden=mode!=="rope"; CT.active=mode==="rope"; clearTimeout(CT.giveT); $("mgwrap").hidden=mode!=="merge"; MG.active=mode==="merge"; clearTimeout(MG.giveT); $("rtwrap").hidden=mode!=="rhythm"; RT.active=mode==="rhythm"; clearTimeout(RT.giveT); $("twwrap").hidden=mode!=="tower"; TW.active=mode==="tower"; clearTimeout(TW.giveT); $("bkwrap").hidden=mode!=="kiss"; BK.active=mode==="kiss"; clearTimeout(BK.giveT); $("mtwrap").hidden=mode!=="match"; MT.active=mode==="match"; clearTimeout(MT.giveT); $("bowrap").hidden=mode!=="brick"; BO.active=mode==="brick"; clearTimeout(BO.giveT); $("jpwrap").hidden=mode!=="jump"; JP.active=mode==="jump"; clearTimeout(JP.giveT); $("wkwrap").hidden=mode!=="whack"; WK.active=mode==="whack"; clearTimeout(WK.giveT); $("smwrap").hidden=mode!=="simon"; SM.active=mode==="simon"; clearTimeout(SM.giveT); $("pawrap").hidden=mode!=="pairs"; PA.active=mode==="pairs"; clearTimeout(PA.giveT); $("niwrap").hidden=mode!=="ninja"; NI.active=mode==="ninja"; clearTimeout(NI.giveT); $("cgwrap").hidden=mode!=="conga"; CG.active=mode==="conga"; clearTimeout(CG.giveT); $("bbwrap").hidden=mode!=="bubble"; BB.active=mode==="bubble"; clearTimeout(BB.giveT);
+function riddleMode(mode){ mode = mode===true ? "maze" : (mode||"form"); $("rdform").hidden=mode!=="form"; $("mzwrap").hidden=mode!=="maze"; $("scwrap").hidden=mode!=="scratch"; $("pzwrap").hidden=mode!=="puzzle"; $("htwrap").hidden=mode!=="hearts"; HT.active=mode==="hearts"; clearTimeout(HT.giveT); $("flwrap").hidden=mode!=="fly"; FL.active=mode==="fly"; clearTimeout(FL.giveT); $("slwrap").hidden=mode!=="sling"; SL.active=mode==="sling"; clearTimeout(SL.giveT); $("ctwrap").hidden=mode!=="rope"; CT.active=mode==="rope"; clearTimeout(CT.giveT); $("mgwrap").hidden=mode!=="merge"; MG.active=mode==="merge"; clearTimeout(MG.giveT); $("rtwrap").hidden=mode!=="rhythm"; RT.active=mode==="rhythm"; clearTimeout(RT.giveT); $("twwrap").hidden=mode!=="tower"; TW.active=mode==="tower"; clearTimeout(TW.giveT); $("bkwrap").hidden=mode!=="kiss"; BK.active=mode==="kiss"; clearTimeout(BK.giveT); $("mtwrap").hidden=mode!=="match"; MT.active=mode==="match"; clearTimeout(MT.giveT); $("bowrap").hidden=mode!=="brick"; BO.active=mode==="brick"; clearTimeout(BO.giveT); $("jpwrap").hidden=mode!=="jump"; JP.active=mode==="jump"; clearTimeout(JP.giveT); $("wkwrap").hidden=mode!=="whack"; WK.active=mode==="whack"; clearTimeout(WK.giveT); $("smwrap").hidden=mode!=="simon"; SM.active=mode==="simon"; clearTimeout(SM.giveT); $("pawrap").hidden=mode!=="pairs"; PA.active=mode==="pairs"; clearTimeout(PA.giveT); $("niwrap").hidden=mode!=="ninja"; NI.active=mode==="ninja"; clearTimeout(NI.giveT); $("cgwrap").hidden=mode!=="conga"; CG.active=mode==="conga"; clearTimeout(CG.giveT); $("bbwrap").hidden=mode!=="bubble"; BB.active=mode==="bubble"; clearTimeout(BB.giveT); $("tewrap").hidden=mode!=="blocks"; TE.active=mode==="blocks"; clearTimeout(TE.giveT);
   $("riddle").classList.toggle("maze",mode!=="form"); clearTimeout(MZ.giveT); clearTimeout(PZ.hintT); clearTimeout(PZ.giveT); MZ.active=mode==="maze"; SC.active=mode==="scratch"; PZ.active=mode==="puzzle"; $("rdhint").textContent="una pista"; }
 function showRiddle(d, done){
   riddleMode(false);
@@ -766,11 +769,11 @@ $("rdform").addEventListener("submit", e=>{ e.preventDefault(); const a=DIA[rdDa
   rdTries++; $("rdmsg").textContent = FALLOS[(rdTries-1) % FALLOS.length]; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   try{ navigator.vibrate && navigator.vibrate(60) }catch(x){}
   if(rdTries>=1 && a.pista) $("rdhint").hidden=false; if(rdTries>=3) $("rdgive").hidden=false; $("rdin").select(); });
-$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } if(CT.active){ $("rdmsg").textContent = "pista: " + CT_NIVELES[CT.lvl].pista; return; } if(BB.active){ $("rdmsg").textContent = "pista: no hace falta explotarlas todas: si sueltas las de arriba, todo lo que cuelga de ellas cae (y el corazón también). puedes rebotar en las paredes"; return; } if(CG.active){ $("rdmsg").textContent = "pista: los bordes no hacen daño, se sale por un lado y se entra por el otro. gira con calma y da vueltas grandes 🔄"; return; } if(NI.active){ $("rdmsg").textContent = "pista: haz trazos largos que crucen varias rosas a la vez (combo) y deja pasar los cactus 🌵"; return; } if(PA.active){ $("rdmsg").textContent = "pista: ve por filas y acuérdate de dónde estaba cada foto: cada una tiene su día escrito abajo"; return; } if(SM.active){ $("rdmsg").textContent = "pista: ve diciendo los colores en voz baja mientras se encienden (rojo, verde, azul…) y luego repítelos 😉"; return; } if(WK.active){ $("rdmsg").textContent = "pista: no esperes a que salgan del todo, toca en cuanto se levante la campana. y los bombones dorados valen 3 🍫"; return; } if(JP.active){ $("rdmsg").textContent = "pista: no pises las nubes grises de lluvia y busca los flotadores rosas: te lanzan muy alto 🍩"; return; } if(BO.active){ $("rdmsg").textContent = "pista: el ovillo sale hacia donde le pega la tabla: con el borde lo mandas a los lados. y coge los gatitos que caen 😺"; return; } if(MT.active){ $("rdmsg").textContent = "pista: busca jugadas con flores, y si juntas 4 iguales sale una pieza especial que limpia una fila o columna entera"; return; } if(BK.active){ $("rdmsg").textContent = "pista: si el viento va hacia la derecha, apunta un poco a la izquierda (y al revés). cuanto más fuerte, más te tienes que desviar"; return; } if(TW.active){ $("rdmsg").textContent = "pista: no mires la pieza que se mueve, mira el borde de la de abajo y toca cuando coincidan"; return; } if(RT.active){ $("rdmsg").textContent = "pista: no mires arriba, mira las caras y toca justo cuando la nota las toque; cuenta 1, 2, 3, 4 con la música"; return; } if(MG.active){ $("rdmsg").textContent = "pista: pon los grandes a un lado y suelta cada pieza justo encima de su pareja"; return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
-$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } if(CT.active){ ctGiveUp(); return; } if(MG.active){ mgGiveUp(); return; } if(RT.active){ rtGiveUp(); return; } if(TW.active){ twGiveUp(); return; } if(BK.active){ bkGiveUp(); return; } if(MT.active){ mtGiveUp(); return; } if(BO.active){ boGiveUp(); return; } if(JP.active){ jpGiveUp(); return; } if(WK.active){ wkGiveUp(); return; } if(SM.active){ smGiveUp(); return; } if(PA.active){ paGiveUp(); return; } if(NI.active){ niGiveUp(); return; } if(CG.active){ cgGiveUp(); return; } if(BB.active){ bbGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
+$("rdhint").onclick = ()=>{ if(PZ.active){ pzPeek(); return; } if(CT.active){ $("rdmsg").textContent = "pista: " + CT_NIVELES[CT.lvl].pista; return; } if(TE.active){ $("rdmsg").textContent = "pista: deja un hueco en un lado para la pieza larga y el contorno de colores te enseña dónde va a caer la pieza"; return; } if(BB.active){ $("rdmsg").textContent = "pista: no hace falta explotarlas todas: si sueltas las de arriba, todo lo que cuelga de ellas cae (y el corazón también). puedes rebotar en las paredes"; return; } if(CG.active){ $("rdmsg").textContent = "pista: los bordes no hacen daño, se sale por un lado y se entra por el otro. gira con calma y da vueltas grandes 🔄"; return; } if(NI.active){ $("rdmsg").textContent = "pista: haz trazos largos que crucen varias rosas a la vez (combo) y deja pasar los cactus 🌵"; return; } if(PA.active){ $("rdmsg").textContent = "pista: ve por filas y acuérdate de dónde estaba cada foto: cada una tiene su día escrito abajo"; return; } if(SM.active){ $("rdmsg").textContent = "pista: ve diciendo los colores en voz baja mientras se encienden (rojo, verde, azul…) y luego repítelos 😉"; return; } if(WK.active){ $("rdmsg").textContent = "pista: no esperes a que salgan del todo, toca en cuanto se levante la campana. y los bombones dorados valen 3 🍫"; return; } if(JP.active){ $("rdmsg").textContent = "pista: no pises las nubes grises de lluvia y busca los flotadores rosas: te lanzan muy alto 🍩"; return; } if(BO.active){ $("rdmsg").textContent = "pista: el ovillo sale hacia donde le pega la tabla: con el borde lo mandas a los lados. y coge los gatitos que caen 😺"; return; } if(MT.active){ $("rdmsg").textContent = "pista: busca jugadas con flores, y si juntas 4 iguales sale una pieza especial que limpia una fila o columna entera"; return; } if(BK.active){ $("rdmsg").textContent = "pista: si el viento va hacia la derecha, apunta un poco a la izquierda (y al revés). cuanto más fuerte, más te tienes que desviar"; return; } if(TW.active){ $("rdmsg").textContent = "pista: no mires la pieza que se mueve, mira el borde de la de abajo y toca cuando coincidan"; return; } if(RT.active){ $("rdmsg").textContent = "pista: no mires arriba, mira las caras y toca justo cuando la nota las toque; cuenta 1, 2, 3, 4 con la música"; return; } if(MG.active){ $("rdmsg").textContent = "pista: pon los grandes a un lado y suelta cada pieza justo encima de su pareja"; return; } $("rdmsg").textContent = "pista: " + (DIA[rdDay].acertijo.pista||""); $("rdin").focus(); };
+$("rdgive").onclick = ()=>{ if(MZ.active){ mazeGiveUp(); return; } if(PZ.active){ pzGiveUp(); return; } if(HT.active){ htWin("te los he atrapado yo… pero me debes un beso"); return; } if(FL.active){ flWin("te he llevado volando yo… pero me debes un beso"); return; } if(SL.active){ slGiveUp(); return; } if(CT.active){ ctGiveUp(); return; } if(MG.active){ mgGiveUp(); return; } if(RT.active){ rtGiveUp(); return; } if(TW.active){ twGiveUp(); return; } if(BK.active){ bkGiveUp(); return; } if(MT.active){ mtGiveUp(); return; } if(BO.active){ boGiveUp(); return; } if(JP.active){ jpGiveUp(); return; } if(WK.active){ wkGiveUp(); return; } if(SM.active){ smGiveUp(); return; } if(PA.active){ paGiveUp(); return; } if(NI.active){ niGiveUp(); return; } if(CG.active){ cgGiveUp(); return; } if(BB.active){ bbGiveUp(); return; } if(TE.active){ teGiveUp(); return; } const a=DIA[rdDay].acertijo; store("acertijo-"+rdDay,"1");
   $("rdmsg").textContent = `era «${a.respuestas[0]}». te la abro… pero me debes un beso`;
   setTimeout(()=>{ closeRiddle(); const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 2200); };
-$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; CT.active=false; MG.active=false; RT.active=false; TW.active=false; BK.active=false; MT.active=false; BO.active=false; JP.active=false; WK.active=false; SM.active=false; PA.active=false; NI.active=false; CG.active=false; BB.active=false; };
+$("rdclose").onclick = ()=>{ closeRiddle(); rdDone=null; MZ.active=false; SC.active=false; PZ.active=false; HT.active=false; FL.active=false; SL.active=false; CT.active=false; MG.active=false; RT.active=false; TW.active=false; BK.active=false; MT.active=false; BO.active=false; JP.active=false; WK.active=false; SM.active=false; PA.active=false; NI.active=false; CG.active=false; BB.active=false; TE.active=false; };
 
 /* ---------- Gatapulta (Angry Birds con Duki y Pixi) ---------- */
 const SL = { active:false };
@@ -2636,6 +2639,102 @@ function bbDraw(dt){
   cv.addEventListener("pointermove", e=>{ if(!BB.ctx || BB.done) return; if(BB.aiming || e.pointerType==="mouse"){ e.preventDefault(); aim(e); } });
   const up=()=>{ if(BB.aiming && BB.state==="play"){ BB.aiming=false; bbShoot(); } BB.aiming=false; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", ()=>{ BB.aiming=false; });
   cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+})();
+
+/* ---------- Bloques (tipo Tetris, como cuando éramos pequeños) ---------- */
+const TE = { active:false };
+const TE_P={I:[[0,1],[1,1],[2,1],[3,1]],O:[[1,0],[2,0],[1,1],[2,1]],T:[[1,0],[0,1],[1,1],[2,1]],S:[[1,0],[2,0],[0,1],[1,1]],Z:[[0,0],[1,0],[1,1],[2,1]],J:[[0,0],[0,1],[1,1],[2,1]],L:[[2,0],[0,1],[1,1],[2,1]]};
+const TE_C={I:"#7fd3f0",O:"#ffd36b",T:"#c9a2f2",S:"#8fe0a6",Z:"#ff8fa3",J:"#8fb4ff",L:"#ffb27a"};
+function showBlocks(d, done){
+  const B=DIA[d].bloques; rdDone=done; rdDay=d; riddleMode("blocks");
+  $("rdk").textContent = `reto del día ${d}`; $("rdq").textContent = B.titulo || "bloques de juguete: completa las líneas 🧸";
+  const w=Math.floor(Math.min(window.innerWidth*0.92,400)-48), h=Math.floor(Math.min(w*1.4, window.innerHeight*0.56)), dpr=window.devicePixelRatio||1, cv=$("te");
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+"px"; cv.style.height=h+"px"; $("tewrap").style.width=w+"px"; $("tewrap").style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); const S=w/320, cols=8, rows=16, cell=Math.floor(Math.min(w*.66/cols,(h-12*S)/rows));
+  Object.assign(TE,{w,h,S,ctx,cols,rows,cell,ox:Math.round(8*S),oy:Math.round((h-cell*rows)/2),goal:B.lineas||6,done:false,parts:[],flash:[],last:performance.now(),time:0,state:"ready",resets:0,
+    tip:B.texto||"desliza a los lados para mover, toca para girar y desliza hacia abajo para dejarlo caer"});
+  $("rdmsg").textContent=TE.tip; $("rdhint").hidden=true; $("rdgive").hidden=true; teReset();
+  $("riddle").classList.add("show");
+  TE.giveT=setTimeout(()=>{ if(TE.active && !TE.done) $("rdgive").hidden=false; }, 120000);
+  requestAnimationFrame(teLoop);
+}
+function teBag(){ const k=Object.keys(TE_P); for(let i=k.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [k[i],k[j]]=[k[j],k[i]]; } return k; }
+function teReset(){ const C=TE; C.grid=Array.from({length:C.rows},()=>Array(C.cols).fill(null)); C.bag=teBag(); C.lines=C.lines||0; C.nextT=C.bag.pop(); teSpawn(); C.fall=0; }
+function teSpawn(){ const C=TE; if(!C.bag.length) C.bag=teBag(); const t=C.nextT; C.nextT=C.bag.pop(); C.p={t,cells:TE_P[t].map(c=>[...c]),x:t==="O"?2:Math.floor(C.cols/2)-2,y:-1};
+  if(teHit(C.p.cells,C.p.x,C.p.y+1)){ C.resets++; for(let r=0;r<C.rows;r++) for(let c=0;c<C.cols;c++) if(C.grid[r][c]){ C.parts.push({x:C.ox+(c+.5)*C.cell,y:C.oy+(r+.5)*C.cell,vx:(Math.random()-.5)*160,vy:-Math.random()*160,life:.8,s:C.cell*.3,c:C.grid[r][c]}); }
+    C.grid=Array.from({length:C.rows},()=>Array(C.cols).fill(null)); $("rdmsg").textContent="¡uy, hasta arriba! Duki ha tirado la torre 😼 pero las líneas que llevabas se quedan"; $("rdhint").hidden=false; } }
+function teHit(cells,x,y){ const C=TE; for(const [cx,cy] of cells){ const gx=x+cx, gy=y+cy; if(gx<0||gx>=C.cols||gy>=C.rows) return true; if(gy>=0 && C.grid[gy][gx]) return true; } return false; }
+function teMove(dx){ const C=TE; if(C.state!=="play") return; if(!teHit(C.p.cells,C.p.x+dx,C.p.y)){ C.p.x+=dx; const c=ac(); if(c) tone(440,c.currentTime,.03,.02,"square"); } }
+function teRotate(){ const C=TE; if(C.state!=="play" || C.p.t==="O") return; const n=C.p.t==="I"?4:3, rc=C.p.cells.map(([x,y])=>[n-1-y,x]);
+  for(const k of [0,-1,1,-2,2]) if(!teHit(rc,C.p.x+k,C.p.y)){ C.p.cells=rc; C.p.x+=k; const c=ac(); if(c) tone(660,c.currentTime,.04,.03,"triangle"); return; } }
+function teDrop(hard){ const C=TE; if(C.state!=="play") return; if(hard){ let n=0; while(!teHit(C.p.cells,C.p.x,C.p.y+1)){ C.p.y++; n++; } teLock(); const c=ac(); if(c) tone(220,c.currentTime,.08,.05,"triangle"); return; }
+  if(!teHit(C.p.cells,C.p.x,C.p.y+1)) C.p.y++; else teLock(); }
+function teLock(){
+  const C=TE, S=C.S; for(const [cx,cy] of C.p.cells){ const gy=C.p.y+cy; if(gy>=0) C.grid[gy][C.p.x+cx]=TE_C[C.p.t]; }
+  const full=[]; for(let r=0;r<C.rows;r++) if(C.grid[r].every(v=>v)) full.push(r);
+  if(full.length){ for(const r of full){ for(let c=0;c<C.cols;c++) for(let i=0;i<2;i++) C.parts.push({x:C.ox+(c+.5)*C.cell,y:C.oy+(r+.5)*C.cell,vx:(Math.random()-.5)*200,vy:-60-Math.random()*120,life:.6,s:2+Math.random()*2.5,c:i?"#fff":C.grid[r][c]}); C.flash.push({r,t:C.time}); }
+    C.grid=C.grid.filter((_,r)=>!full.includes(r)); while(C.grid.length<C.rows) C.grid.unshift(Array(C.cols).fill(null)); C.lines+=full.length;
+    const c=ac(); if(c){ [523,659,784,1046].slice(0,full.length+1).forEach((f,i)=>tone(f,c.currentTime+i*.06,.18,.06,"triangle")); }
+    C.parts.push({x:C.ox+C.cols*C.cell/2,y:C.oy+(full[0]+.5)*C.cell,vx:0,vy:-30,life:.9,s:Math.round(22*S),c:"#d7263d",t:full.length>=4?"¡TETRIS! 🧸":full.length>1?`¡${full.length} líneas!`:"¡línea!",air:true});
+    try{ navigator.vibrate && navigator.vibrate(15) }catch(e){}
+    if(C.lines>=C.goal){ teWin(); return; } }
+  teSpawn(); C.fall=0;
+}
+function teWin(){
+  const C=TE; C.state="win"; C.done=true; clearTimeout(C.giveT); $("rdgive").hidden=true; $("rdhint").hidden=true; store("acertijo-"+rdDay,"1");
+  const card=$("rdcard"); $("rdmsg").textContent=`¡${C.goal} líneas! seguro que de pequeña ya eras así de lista 🧸💕`; card.classList.remove("win"); void card.offsetWidth; card.classList.add("win"); sparkleSound(); bell();
+  for(let i=0;i<36;i++) C.parts.push({x:Math.random()*C.w,y:-10-Math.random()*C.h*.4,vx:(Math.random()-.5)*30,vy:70+Math.random()*80,life:2.2,s:(5+Math.random()*4)*C.S,c:Object.values(TE_C)[i%7],heart:true,air:true});
+  try{ navigator.vibrate && navigator.vibrate([20,40,20]) }catch(x){}
+  setTimeout(()=>{ closeRiddle(); TE.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 3000);
+}
+function teGiveUp(){ const C=TE; if(C.done) return; C.done=true; C.state="win"; clearTimeout(C.giveT); store("acertijo-"+rdDay,"1");
+  $("rdmsg").textContent="las completo yo… pero me debes un beso"; $("rdgive").hidden=true;
+  setTimeout(()=>{ closeRiddle(); TE.active=false; const f=rdDone; rdDone=null; f && setTimeout(f, 250); }, 1800); }
+function teLoop(tm){
+  if(!TE.active) return; const C=TE, dt=Math.min(.05,(tm-C.last)/1000); C.last=tm; C.time+=dt;
+  if(C.state==="play"){ C.fall+=dt; const iv=Math.max(.32,.8-C.lines*.07); if(C.fall>=iv){ C.fall=0; teDrop(false); } }
+  teDraw(dt); requestAnimationFrame(teLoop);
+}
+function teCell(ctx,x,y,s,col,alpha){
+  ctx.globalAlpha=alpha==null?1:alpha; ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x+1,y+1,s-2,s-2,s*.22) : ctx.rect(x+1,y+1,s-2,s-2); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.4)"; ctx.fillRect(x+s*.18,y+s*.14,s*.64,s*.12); ctx.fillStyle="rgba(0,0,0,.08)"; ctx.fillRect(x+2,y+s*.8,s-4,s*.14);
+  ctx.fillStyle="rgba(255,255,255,.7)"; heartPath(ctx,x+s/2,y+s*.36,s*.36); ctx.fill(); ctx.globalAlpha=1;
+}
+function teDraw(dt){
+  const C=TE, {ctx,w,h,S,cell,ox,oy,cols,rows}=C, t=C.time;
+  const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,"#fff4e6"); g.addColorStop(1,"#ffe1ea"); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(ox-4*S,oy-4*S,cols*cell+8*S,rows*cell+8*S,10*S) : ctx.rect(ox-4,oy-4,cols*cell+8,rows*cell+8); ctx.fill();
+  ctx.strokeStyle="rgba(240,138,166,.15)"; ctx.lineWidth=1; for(let c=1;c<cols;c++){ ctx.beginPath(); ctx.moveTo(ox+c*cell,oy); ctx.lineTo(ox+c*cell,oy+rows*cell); ctx.stroke(); } for(let r=1;r<rows;r++){ ctx.beginPath(); ctx.moveTo(ox,oy+r*cell); ctx.lineTo(ox+cols*cell,oy+r*cell); ctx.stroke(); }
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) if(C.grid[r][c]) teCell(ctx,ox+c*cell,oy+r*cell,cell,C.grid[r][c]);
+  for(const f of C.flash){ const a=1-(t-f.t)/.3; if(a>0){ ctx.fillStyle=`rgba(255,255,255,${a*.8})`; ctx.fillRect(ox,oy+f.r*cell,cols*cell,cell); } } C.flash=C.flash.filter(f=>t-f.t<.3);
+  if(C.state==="play"){ let gy=C.p.y; while(!teHit(C.p.cells,C.p.x,gy+1)) gy++;
+    for(const [cx,cy] of C.p.cells){ if(gy+cy>=0){ ctx.strokeStyle=TE_C[C.p.t]; ctx.lineWidth=2*S; ctx.globalAlpha=.6; ctx.strokeRect(ox+(C.p.x+cx)*cell+3,oy+(gy+cy)*cell+3,cell-6,cell-6); ctx.globalAlpha=1; } }
+    for(const [cx,cy] of C.p.cells) if(C.p.y+cy>=0) teCell(ctx,ox+(C.p.x+cx)*cell,oy+(C.p.y+cy)*cell,cell,TE_C[C.p.t]); }
+  const px=ox+cols*cell+14*S, pw=w-px-8*S; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px,oy,pw,88*S,12*S) : ctx.rect(px,oy,pw,88*S); ctx.fill();
+  ctx.fillStyle="#7a4a57"; ctx.font=`600 ${Math.round(15*S)}px Caveat, cursive`; ctx.fillText("siguiente",px+pw/2,oy+14*S);
+  const ns=Math.min(16*S,pw/5), nc=TE_P[C.nextT]; const mx=Math.max(...nc.map(c=>c[0]))+1, my=Math.max(...nc.map(c=>c[1]))+1; for(const [cx,cy] of nc) teCell(ctx,px+pw/2-mx*ns/2+cx*ns,oy+52*S-my*ns/2+cy*ns,ns,TE_C[C.nextT]);
+  ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px,oy+98*S,pw,70*S,12*S) : ctx.rect(px,oy+98*S,pw,70*S); ctx.fill();
+  ctx.fillStyle="#7a4a57"; ctx.font=`600 ${Math.round(15*S)}px Caveat, cursive`; ctx.fillText("líneas",px+pw/2,oy+114*S); ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(28*S)}px Caveat, cursive`; ctx.fillText(`${Math.min(C.lines,C.goal)}/${C.goal}`,px+pw/2,oy+144*S);
+  mgItem(ctx,6,px+pw/2,oy+rows*cell-30*S,20*S,Math.sin(t*2)*.08);
+  for(const p of C.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(!p.air) p.vy+=320*dt; p.life-=dt; ctx.globalAlpha=Math.max(0,Math.min(1,p.life/.4)); ctx.fillStyle=p.c;
+    if(p.t){ ctx.font=`600 ${p.s}px Caveat, cursive`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(p.t,p.x,p.y); } else if(p.heart){ heartPath(ctx,p.x,p.y,p.s); ctx.fill(); } else { ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,7); ctx.fill(); } }
+  ctx.globalAlpha=1; C.parts=C.parts.filter(p=>p.life>0 && p.y<h+30);
+  if(C.state==="ready"){ const bw=cols*cell-10*S, bh=110*S, by=h*.42-bh/2, bx=ox+5*S; ctx.fillStyle="rgba(255,255,255,.96)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx,by,bw,bh,14*S) : ctx.rect(bx,by,bw,bh); ctx.fill();
+    ctx.fillStyle="#d7263d"; ctx.font=`600 ${Math.round(19*S)}px Caveat, cursive`; ctx.fillText("toca para empezar 🧸",bx+bw/2,by+22*S); ctx.fillStyle="#7a4a57"; ctx.font=`600 ${Math.round(14*S)}px Caveat, cursive`;
+    ctx.fillText("← desliza → para mover",bx+bw/2,by+48*S); ctx.fillText("toca para girar",bx+bw/2,by+68*S); ctx.fillText("↓ desliza abajo para soltar",bx+bw/2,by+88*S); }
+}
+(function(){ const cv=$("te"); let st=null;
+  cv.addEventListener("pointerdown", e=>{ if(!TE.active || TE.done || !TE.ctx) return; e.preventDefault(); ac(); if(TE.state==="ready"){ TE.state="play"; TE.fall=0; $("rdmsg").textContent="¡a jugar! 🧸"; return; }
+    st={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),moved:false}; try{ cv.setPointerCapture(e.pointerId); }catch(x){} });
+  cv.addEventListener("pointermove", e=>{ if(!st) return; e.preventDefault(); const c=TE.cell;
+    while(e.clientX-st.lx>c*.8){ teMove(1); st.lx+=c*.8; st.moved=true; } while(st.lx-e.clientX>c*.8){ teMove(-1); st.lx-=c*.8; st.moved=true; }
+    while(e.clientY-st.ly>c){ teDrop(false); st.ly+=c; st.moved=true; st.soft=true; } });
+  cv.addEventListener("pointerup", e=>{ if(!st) return; const dx=e.clientX-st.x, dy=e.clientY-st.y, dtm=performance.now()-st.t;
+    if(!st.moved && Math.hypot(dx,dy)<12) teRotate(); else if(dy>50 && dy/Math.max(1,dtm)>.6 && Math.abs(dy)>Math.abs(dx)) teDrop(true); st=null; });
+  cv.addEventListener("pointercancel", ()=>{ st=null; });
+  cv.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+  document.addEventListener("keydown", e=>{ if(!TE.active || TE.state!=="play") return; const k=e.key; if(k==="ArrowLeft") teMove(-1); else if(k==="ArrowRight") teMove(1); else if(k==="ArrowUp") teRotate(); else if(k==="ArrowDown") teDrop(false); else if(k===" ") teDrop(true); else return; e.preventDefault(); });
 })();
 
 /* ---------- Osito volador ---------- */

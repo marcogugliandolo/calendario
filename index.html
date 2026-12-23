@@ -400,6 +400,33 @@
   .ticket.used .tk-btn{display:none}
   .tk-when{font-family:'Caveat',cursive;font-size:.95rem;color:#9a4a6a;text-align:center;line-height:1.1}
   .tk-badge{position:absolute;right:6px;top:6px;background:var(--red);color:#fff;font-family:'Caveat',cursive;font-size:.85rem;line-height:1;padding:3px 7px;border-radius:4px;transform:rotate(6deg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .tk-marca{position:absolute;right:104px;top:7px;background:var(--red);color:#fff;font-family:'Caveat',cursive;font-size:1.25rem;font-weight:600;line-height:1;padding:3px 9px 4px;border-radius:7px;transform:rotate(7deg);box-shadow:0 3px 8px rgba(201,58,88,.35);pointer-events:none}
+  .tk-num small{display:block;text-align:center;font-size:.9rem;opacity:.75;margin-top:2px}
+  .tkdeck.pop{animation:tkpop .8s cubic-bezier(.2,.9,.3,1.3)}
+  .tktrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+  .tktrack::-webkit-scrollbar{display:none}
+  .tkslide{flex:0 0 100%;scroll-snap-align:center;min-width:0;display:flex;flex-direction:column}
+  .tkslide .ticket{flex:1}
+  .tkdots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+  .tkdots i{width:7px;height:7px;border-radius:4px;background:rgba(215,38,61,.25);transition:.25s;cursor:pointer}
+  .tkdots i.on{background:var(--red);width:20px}
+  .tkhint{text-align:center;font-family:'Caveat',cursive;color:var(--red);font-size:1.15rem;margin-top:3px}
+  #gal{position:fixed;inset:0;z-index:79;background:rgba(255,240,245,.985);opacity:0;visibility:hidden;transition:.3s;display:flex;flex-direction:column}
+  #gal.show{opacity:1;visibility:visible}
+  #galtrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+  #galtrack::-webkit-scrollbar{display:none}
+  .gslide{flex:0 0 100%;height:100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:58px 18px 22px;min-width:0}
+  .gslide img{max-width:100%;max-height:calc(100% - 84px);object-fit:contain;border:8px solid #fff;border-radius:4px;background:#fff;box-shadow:0 10px 30px rgba(201,58,88,.25);-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+  .gslide img.mos{cursor:zoom-in}
+  .gcap{font-family:'Caveat',cursive;font-size:1.65rem;font-weight:600;color:var(--red);text-align:center;line-height:1.1}
+  .gcap small{display:block;font-size:1.15rem;font-weight:500;color:#9a4a6a;max-width:330px;margin:3px auto 0}
+  #galbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;pointer-events:none}
+  #galcount{font-family:'Caveat',cursive;font-size:1.35rem;color:var(--ink)}
+  #galclose{pointer-events:auto;background:none;border:0;font-size:1.8rem;line-height:1;color:var(--ink);opacity:.7;cursor:pointer}
+  .galnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--red);font-size:1.6rem;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.12);cursor:pointer}
+  .galnav:disabled{opacity:.3}
+  #galprev{left:10px} #galnext{right:10px}
+  @media (hover:none){ .galnav{display:none} }
   #wallet{position:fixed;inset:0;z-index:40;background:linear-gradient(180deg,#fff6f8 0%,#ffe4eb 100%);overflow:auto;opacity:0;visibility:hidden;transition:.4s;padding:70px 16px 40px}
   #wallet.show{opacity:1;visibility:visible}
   #wallet h3{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:2.2rem;text-align:center;margin-bottom:6px;color:var(--ink)}
@@ -489,6 +516,7 @@
   </div>
 </div>
 
+<div id="gal"><div id="galtrack"></div><div id="galbar"><span id="galcount"></span><button id="galclose" aria-label="cerrar">✕</button></div><button class="galnav" id="galprev" aria-label="anterior">‹</button><button class="galnav" id="galnext" aria-label="siguiente">›</button></div>
 <div id="zoom"><img id="zoomimg" alt="" draggable="false"><div class="zmhint">pellizca o toca dos veces para acercar · toca para cerrar</div></div>
 
 <div id="album">
@@ -693,29 +721,43 @@ function fillBack(el,d){ const b=el.querySelector(".back"); b.innerHTML=""; b.ap
 
 /* ---------- Vales ---------- */
 const esc = s => String(s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const valeDe = d => (DIA[d]||{}).vale;
+const valesDe = d => { const v=(DIA[d]||{}).vale; return !v ? [] : Array.isArray(v) ? v : [v]; };
+const valeDe = d => valesDe(d).length>0;
 function fechaCorta(iso){ try{ const [y,m,dd]=iso.slice(0,10).split("-"); return `${+dd}/${+m}`; }catch(e){ return ""; } }
-function ticketEl(d, pop){
-  const v=valeDe(d); if(!v) return null; const used=read("vale-usado-"+d);
+function ticketEl(d, pop, i){
+  i=i||0; const all=valesDe(d), v=all[i]; if(!v) return null; const n=all.length, key="vale-usado-"+d+(n>1?"-"+i:""), used=read(key);
   const hoyStr = SRV ? `${SRV.y}-${pad(SRV.m)}-${pad(SRV.d)}` : "";
   const caducado = !used && v.caduca && hoyStr > v.caduca;
   const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const cad = v.caduca ? `válido hasta el ${+v.caduca.slice(8,10)} de ${MESES[+v.caduca.slice(5,7)-1]}${(SRV && +v.caduca.slice(0,4)!==SRV.y && v.caduca.slice(5,7)!=="01") ? " de "+v.caduca.slice(0,4) : ""}` : "";
   const t=document.createElement("div"); t.className="ticket"+(used||caducado?" used":"")+(pop?" pop":"");
   t.innerHTML=`<div class="tk-l"><div class="tk-k">${esc(v.titulo||"vale por")}</div><div class="tk-t">${esc(v.texto)}</div><div class="tk-n">${esc([v.nota, cad].filter(Boolean).join(" · ") || "sin fecha de caducidad")}</div></div>
-    <div class="tk-r"><div class="tk-num">nº ${pad(d)}</div>${used?`<div class="tk-when">usado el<br>${fechaCorta(used)}</div>`:caducado?`<div class="tk-when">caducó el<br>${fechaCorta(v.caduca)}</div>`:'<button class="tk-btn">canjear</button>'}</div><div class="tk-stamp">${caducado?"caducado":"canjeado"}</div>`;
+    <div class="tk-r"><div class="tk-num">nº ${pad(d)}${n>1?`<small>${i+1} de ${n}</small>`:""}</div>${used?`<div class="tk-when">usado el<br>${fechaCorta(used)}</div>`:caducado?`<div class="tk-when">caducó el<br>${fechaCorta(v.caduca)}</div>`:'<button class="tk-btn">canjear</button>'}</div><div class="tk-stamp">${caducado?"caducado":"canjeado"}</div>${v.marca?`<div class="tk-marca">${esc(v.marca)}</div>`:""}`;
   const btn=t.querySelector(".tk-btn"); let armed=null;
   if(btn) btn.onclick = e=>{ e.stopPropagation();
     if(!btn.classList.contains("sure")){ btn.classList.add("sure"); btn.textContent="¿seguro?"; clearTimeout(armed); armed=setTimeout(()=>{ btn.classList.remove("sure"); btn.textContent="canjear"; },3500); return; }
-    const when = new Date(nowMs()).toISOString(); store("vale-usado-"+d, when);
+    const when = new Date(nowMs()).toISOString(); store(key, when);
     t.classList.add("used"); btn.replaceWith(Object.assign(document.createElement("div"),{className:"tk-when",innerHTML:`usado el<br>${fechaCorta(when)}`}));
     sparkleSound(); try{ navigator.vibrate && navigator.vibrate([20,40,60]) }catch(x){} showToast("canjeado ♡ ahora enséñaselo a Marco"); };
   return t;
 }
-function showVale(d, pop){ const w=$("valewrap"); w.innerHTML=""; const t=ticketEl(d, pop); if(t){ w.appendChild(t); if(pop){ bell(); const p=document.querySelector(".polaroid"); setTimeout(()=>p.scrollTo({top:p.scrollHeight, behavior:"smooth"}),150); } } }
+// varios vales en un mismo día: se pasan deslizando
+function deckEl(d, pop){
+  const n=valesDe(d).length, deck=document.createElement("div"), tr=document.createElement("div"), dots=document.createElement("div"), hint=document.createElement("div");
+  deck.className="tkdeck"+(pop?" pop":""); tr.className="tktrack"; dots.className="tkdots"; hint.className="tkhint";
+  for(let i=0;i<n;i++){ const s=document.createElement("div"); s.className="tkslide"; s.appendChild(ticketEl(d,false,i)); tr.appendChild(s);
+    const dot=document.createElement("i"); dot.onclick=()=>tr.scrollTo({left:tr.clientWidth*i,behavior:"smooth"}); dots.appendChild(dot); }
+  const upd=()=>{ const k=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)); [...dots.children].forEach((x,j)=>x.classList.toggle("on",j===k)); hint.textContent = k<n-1 ? `desliza para ver el siguiente ➜ (${k+1} de ${n})` : `¡y el último, el gordo! 🎁`; };
+  tr.addEventListener("scroll", upd, {passive:true});
+  for(const ev of ["touchstart","touchmove","touchend"]) tr.addEventListener(ev, e=>e.stopPropagation(), {passive:true});
+  deck.append(tr,dots,hint); requestAnimationFrame(upd);
+  if(pop) setTimeout(()=>{ if(tr.scrollLeft<5){ tr.scrollTo({left:tr.clientWidth*.32,behavior:"smooth"}); setTimeout(()=>tr.scrollTo({left:0,behavior:"smooth"}),520); } },1500);
+  return deck;
+}
+function showVale(d, pop){ const w=$("valewrap"); w.innerHTML=""; const t=valesDe(d).length>1 ? deckEl(d,pop) : ticketEl(d, pop); if(t){ w.appendChild(t); if(pop){ bell(); const p=document.querySelector(".polaroid"); setTimeout(()=>p.scrollTo({top:p.scrollHeight, behavior:"smooth"}),150); } } }
 function updateValesBtn(){ const hay=[...Array(24)].some((_,i)=>isUnlocked(i+1) && read("abierto-"+(i+1)) && valeDe(i+1)); $("valesbtn").hidden=!hay; }
 $("valesbtn").onclick = ()=>{ const l=$("walletlist"); l.innerHTML="";
-  for(let d=1; d<=24; d++){ if(isUnlocked(d) && read("abierto-"+d)){ const t=ticketEl(d,false); if(t) l.appendChild(t); } }
+  for(let d=1; d<=24; d++){ if(isUnlocked(d) && read("abierto-"+d)){ valesDe(d).forEach((_,i)=>{ const t=ticketEl(d,false,i); if(t) l.appendChild(t); }); } }
   $("wallet").classList.add("show"); };
 $("walletclose").onclick = ()=>$("wallet").classList.remove("show");
 function buildGrid(){
@@ -3241,7 +3283,7 @@ const openedDays = () => [...document.querySelectorAll(".door.open")].map(e=>+e.
 function typeText(el, txt, speed=34, done){ clearInterval(typer); el.innerHTML=""; const caret=document.createElement("span"); caret.className="caret"; el.appendChild(caret);
   let i=0; typer=setInterval(()=>{ if(i>=txt.length){ clearInterval(typer); caret.remove(); done&&done(); return; } caret.insertAdjacentText("beforebegin", txt[i++]); }, speed); return ()=>{clearInterval(typer); el.textContent=txt; done&&done();} }
 function showModal(d, fresh){
-  current=d; const pic=$("pic"); [...pic.querySelectorAll("img,video,.ph")].forEach(e=>e.remove()); pic.classList.remove("dev"); pic.insertBefore(mediaEl(d, true), pic.firstChild); pic.querySelector(".zhint")?.remove(); if((DIA[d]||{}).mosaico) pic.insertAdjacentHTML("beforeend",'<span class="zhint">tócala y amplíala 🔍</span>');
+  current=d; const pic=$("pic"); [...pic.querySelectorAll("img,video,.ph")].forEach(e=>e.remove()); pic.classList.remove("dev"); pic.insertBefore(mediaEl(d, true), pic.firstChild); pic.querySelector(".zhint")?.remove(); if((DIA[d]||{}).mosaico) pic.insertAdjacentHTML("beforeend",'<span class="zhint">tócala y mira todas las fotos 📸</span>');
   $("mday").textContent = d + " de diciembre"; const txt = (DIA[d]||{}).texto || "";
   $("like").classList.toggle("on", !!read("like-"+d));
   $("replybox").value = read("nota-"+d) || ""; $("savednote").style.opacity=0;
@@ -3261,7 +3303,26 @@ modal.addEventListener("touchend", e=>{ if(sx===null) return; const dx=e.changed
 function setLike(d, on){ if(on) store("like-"+d,"1"); else del("like-"+d); $("like").classList.toggle("on",on); const door=document.querySelector(`.door[data-day="${d}"]`); if(door&&door.classList.contains("open")) fillBack(door,d); }
 $("like").onclick = ()=>{ const on=!read("like-"+current); setLike(current,on); if(on){ $("bigheart").classList.remove("go"); void $("bigheart").offsetWidth; $("bigheart").classList.add("go"); sparkleSound(); } };
 let lastTap=0; $("pic").addEventListener("click", e=>{ const now=Date.now(); if(now-lastTap<320){ lastTap=0; setLike(current,true); $("bigheart").classList.remove("go"); void $("bigheart").offsetWidth; $("bigheart").classList.add("go"); sparkleSound(); try{navigator.vibrate&&navigator.vibrate(20)}catch(x){} }
-  else { lastTap=now; setTimeout(()=>{ if(lastTap===now){ const im=$("pic").querySelector("img"); if(im && !especial(current)){ $("zoomimg").src=im.src; zmReset(); $("zoom").classList.add("show"); } } },330); } });
+  else { lastTap=now; setTimeout(()=>{ if(lastTap===now){ const im=$("pic").querySelector("img"); if(im && (DIA[current]||{}).mosaico){ openGallery(current); } else if(im && !especial(current)){ $("zoomimg").src=im.src; zmReset(); $("zoom").classList.add("show"); } } },330); } });
+// galería con todas las fotos de las que está hecho el mosaico
+const GAL={n:0};
+function galLinea(n){ const t=((DIA[n]||{}).texto||"").split("\n")[0]; return t.length>72 ? t.slice(0,70).trim()+"…" : t; }
+function openGallery(d){
+  const tr=$("galtrack"), D=DIA[d]||{}, items=[{src:$("pic").querySelector("img").src, cap:"todas juntas 💕", sub:"toca la foto para acercarte", mos:true}];
+  for(let n=1;n<d;n++) items.push({src:fotoSrc(n), cap:`${n} de diciembre`, sub:galLinea(n)});
+  if(D.fotoOriginal) items.push({src:CONFIG.carpetaFotos+D.fotoOriginal, cap:`${d} de diciembre`, sub:"y la que las une a todas ❤️"});
+  tr.innerHTML=""; items.forEach((it,i)=>{ const s=document.createElement("div"); s.className="gslide";
+    s.innerHTML=`<img ${i>2?'loading="lazy"':''} src="${it.src}" alt="" draggable="false"${it.mos?' class="mos"':''}><div class="gcap">${esc(it.cap)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</div>`;
+    if(it.mos) s.querySelector("img").onclick=()=>{ $("zoomimg").src=it.src; zmReset(); $("zoom").classList.add("show"); };
+    tr.appendChild(s); });
+  GAL.n=items.length; $("gal").classList.add("show"); tr.scrollLeft=0; galUpd();
+}
+function galUpd(){ const tr=$("galtrack"), k=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)); $("galcount").textContent=`${k+1} / ${GAL.n}`; $("galprev").disabled=k<=0; $("galnext").disabled=k>=GAL.n-1; }
+$("galtrack").addEventListener("scroll", galUpd, {passive:true});
+$("galprev").onclick=()=>$("galtrack").scrollBy({left:-$("galtrack").clientWidth,behavior:"smooth"});
+$("galnext").onclick=()=>$("galtrack").scrollBy({left:$("galtrack").clientWidth,behavior:"smooth"});
+$("galclose").onclick=()=>$("gal").classList.remove("show");
+document.addEventListener("keydown", e=>{ if(!$("gal").classList.contains("show") || $("zoom").classList.contains("show")) return; if(e.key==="Escape"){ e.stopImmediatePropagation(); $("gal").classList.remove("show"); } if(e.key==="ArrowLeft"){ e.stopImmediatePropagation(); $("galprev").click(); } if(e.key==="ArrowRight"){ e.stopImmediatePropagation(); $("galnext").click(); } }, true);
 // zoom con pellizco, arrastre y doble toque (para ver de cerca el mosaico del 24, y cualquier foto)
 const ZM={s:1,x:0,y:0,pts:new Map(),moved:false,lastTap:0,d0:1,s0:1,pm:null,st:null,tapT:null}, zEl=$("zoom");
 function zmApply(anim){ const im=$("zoomimg"); im.style.transition=anim?"transform .25s ease":"none"; im.style.transform=`translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; zEl.querySelector(".zmhint").style.opacity=ZM.s>1.05?0:1; }

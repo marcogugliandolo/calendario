@@ -1,14 +1,38 @@
 {
-  "texto": "Nuestra foto de fondo de pantalla, hecha con todas las fotos de este calendario 📸\nAmplíala y búscalas todas 🔍\nFeliz Navidad, bombón ❤️",
+  "texto": "24 días, 24 fotos y un montón de recuerdos juntos en una sola 🥰\nToca la foto y míralas todas\nFeliz Navidad, bombón ❤️",
   "carta": "No sé muy bien cómo empezar esto, así que empiezo por lo fácil: te quiero.\n\nLlevo veinticuatro días repasando recuerdos y me he dado cuenta de una cosa: en casi todos estoy haciendo el tonto y tú estás guapísima. Y aun así sales conmigo. No lo entiendo, pero no pienso preguntar por si acaso.\n\nGracias por los viajes, por las mañanas de no hacer nada, por reírte de mis chistes malos aunque sea por pena, y por aguantarme cuando me pongo pesado con los servidores.\n\nEl año que viene quiero más días así. Más sitios. Más de todo. Contigo.\n\nFeliz Navidad, bombón.",
-  "vale": {
-    "texto": "una noche en una cabaña en los árboles con jacuzzi, para ver las estrellas juntos 🌲✨",
-    "nota": "tú eliges la fecha; yo lo reservo todo y llevo la cena 🥂"
-  },
+  "vale": [
+    {
+      "marca": "x2",
+      "texto": "2 tardes de chocolate con churros, tú eliges el sitio ☕",
+      "nota": "el vale del día 1, pero doble"
+    },
+    {
+      "marca": "x2",
+      "texto": "2 masajes de 30 minutos, sin prisas y sin quejarme 💆‍♀️",
+      "nota": "el vale del día 5, pero doble"
+    },
+    {
+      "marca": "x2",
+      "texto": "2 sesiones de uñas, pagadas por mí 💅",
+      "nota": "el vale del día 21, pero doble"
+    },
+    {
+      "marca": "comodín",
+      "texto": "repetir el vale que más te haya gustado de todo el calendario 🎁",
+      "nota": "el que tú quieras, otra vez"
+    },
+    {
+      "marca": "el gordo",
+      "texto": "una noche en una cabaña en los árboles con jacuzzi, para ver las estrellas juntos 🌲✨",
+      "nota": "tú eliges la fecha; yo lo reservo todo y llevo la cena 🥂"
+    }
+  ],
   "mosaico": true,
   "reparto": {
     "titulo": "Papá Noel Duki reparte los regalos 🎅🐾",
     "texto": "toca para soltar un regalo y cuélalo por las chimeneas 🎁",
     "regalos": 8
-  }
+  },
+  "fotoOriginal": "24-original.jpg"
 }
